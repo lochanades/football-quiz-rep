@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚽ Football Mega Quiz</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e;
+    --accent:#3fb950; --accent2:#58a6ff; --women:#f778ba; --note:#d29922; --red:#f85149;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; padding:20px;}
+  .wrap{max-width:900px; margin:0 auto;}
+  h1{font-size:26px; margin-bottom:4px;}
+  .sub{color:var(--muted); font-size:14px; margin-bottom:20px;}
+  h2{font-size:17px; margin:26px 0 10px;}
+  .btn{background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:9px 16px; font-size:14px; cursor:pointer;}
+  .btn:hover{border-color:var(--accent2);}
+  .btn.primary{background:var(--accent); color:#0d1117; border-color:var(--accent); font-weight:700;}
+  .btn.blue{background:var(--accent2); color:#0d1117; border-color:var(--accent2); font-weight:700;}
+  .btn.danger{background:var(--red); color:#0d1117; border-color:var(--red); font-weight:700;}
+  .btn:disabled{opacity:.4; cursor:default;}
+  /* ---------- home ---------- */
+  .decks{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px;}
+  .deck{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; cursor:pointer; text-align:left; color:var(--text); font-size:14px; display:flex; justify-content:space-between; align-items:center; gap:8px;}
+  .deck:hover{border-color:var(--accent2);}
+  .deck .n{font-weight:600;}
+  .deck .c{color:var(--muted); font-size:12px; white-space:nowrap;}
+  .deck.all{border-color:var(--accent); grid-column:1/-1;}
+  .deck.missed{border-color:var(--note); grid-column:1/-1;}
+  .deck.missed .n{color:var(--note);}
+  .deck.wdeck .n{color:var(--women);}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th,td{border-bottom:1px solid var(--border); padding:8px 10px; text-align:left;}
+  th{color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.5px;}
+  .nohist{color:var(--muted); font-size:13px;}
+  .linkbtn{background:none; border:none; color:var(--accent2); cursor:pointer; font-size:13px; padding:0;}
+  .linkbtn:hover{text-decoration:underline;}
+  /* ---------- quiz ---------- */
+  .qhead{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;}
+  .qhead .deckname{font-weight:700; font-size:15px;}
+  .qhead .spacer{flex:1;}
+  .score{font-size:14px;}
+  .score .ok{color:var(--accent); font-weight:700;}
+  .score .bad{color:var(--red); font-weight:700;}
+  .pbar{height:8px; background:var(--panel); border:1px solid var(--border); border-radius:6px; overflow:hidden; margin-bottom:18px;}
+  .pfill{height:100%; width:0%; background:var(--accent2); transition:width .3s;}
+  .cardbox{perspective:1400px; max-width:640px; margin:0 auto;}
+  .cardinner{position:relative; width:100%; min-height:440px; transition:transform .6s; transform-style:preserve-3d;}
+  .cardbox.flipped .cardinner{transform:rotateY(180deg);}
+  .face{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border:1px solid var(--border); border-radius:14px; padding:22px; display:flex; flex-direction:column; background:var(--panel); overflow:auto;}
+  .face.back{transform:rotateY(180deg); background:#101a12; border-color:#2ea04366;}
+  .cardbox.wcard .face.back{background:#1a1016; border-color:#f778ba66;}
+  .cat{font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--accent2); font-weight:700; margin-bottom:14px;}
+  .wcard .cat{color:var(--women);}
+  .q{font-size:19px; line-height:1.5; font-weight:600; flex:1;}
+  .ringwrap{display:flex; flex-direction:column; align-items:center; gap:14px; margin-top:16px;}
+  svg.ring{width:86px; height:86px;}
+  .ring-bg{fill:none; stroke:var(--border); stroke-width:6;}
+  .ring-fg{fill:none; stroke:var(--accent); stroke-width:6; stroke-linecap:round; transform:rotate(-90deg); transform-origin:32px 32px; transition:stroke .3s;}
+  .ring-txt{fill:var(--text); font-size:20px; font-weight:700;}
+  .a-label{font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--accent); font-weight:700; margin-bottom:10px;}
+  .photo{width:100%; margin-bottom:14px;}
+  .photo img{display:block; width:100%; height:300px; object-fit:contain; background:rgba(255,255,255,.05); border-radius:10px; border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,.6);}
+  .placeholder{width:100%; height:300px; display:flex; align-items:center; justify-content:center; font-size:64px; background:rgba(255,255,255,.05); border-radius:10px; border:1px solid var(--border); color:var(--muted);}
+  .a{font-size:18px; line-height:1.45; font-weight:700;}
+  .flagrow{display:flex; align-items:center; gap:10px; margin-top:12px; min-height:20px;}
+  .flagrow img{width:44px; height:auto; border-radius:4px; border:1px solid var(--border); box-shadow:0 1px 4px rgba(0,0,0,.5);}
+  .note{margin-top:12px; font-size:13px; line-height:1.45; color:var(--note); background:#d299221a; border:1px solid #d2992244; border-radius:8px; padding:8px 10px;}
+  .grade{display:flex; gap:10px; margin-top:18px;}
+  .grade .btn{flex:1; font-size:15px; padding:12px;}
+  .qfoot{display:flex; gap:10px; justify-content:center; margin-top:18px; flex-wrap:wrap;}
+  .kbd{color:var(--muted); font-size:12px; text-align:center; margin-top:12px;}
+  .kbd b{color:var(--text); background:var(--panel); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-weight:600;}
+  /* ---------- end ---------- */
+  .endbox{max-width:640px; margin:0 auto; text-align:center;}
+  .bigpct{font-size:52px; font-weight:800; margin:12px 0 4px;}
+  .endscore{font-size:16px; color:var(--muted); margin-bottom:20px;}
+  .endbtns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:26px;}
+  .wronglist{text-align:left;}
+  .wrongitem{background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--red); border-radius:8px; padding:10px 12px; margin-bottom:8px; font-size:14px;}
+  .wrongitem .wq{color:var(--muted); margin-bottom:4px;}
+  .wrongitem .wa{color:var(--accent); font-weight:600;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== HOME ===================== -->
+  <div id="home">
+    <h1>⚽ Football Mega Quiz</h1>
+    <div class="sub">Pick a deck. Each card gives you 20 seconds before it flips. Photos load from Wikipedia (internet needed for images only). Facts updated to July 2026.</div>
+    <div id="misseddeckbox"></div>
+    <h2>Decks</h2>
+    <div class="decks" id="decks"></div>
+    <h2>Run history</h2>
+    <div id="histbox"></div>
+  </div>
+
+  <!-- ===================== QUIZ ===================== -->
+  <div id="quiz" class="hidden">
+    <div class="qhead">
+      <span class="deckname" id="deckname"></span>
+      <span class="spacer"></span>
+      <span class="score">✓ <span class="ok" id="okc">0</span> &nbsp; ✗ <span class="bad" id="badc">0</span> &nbsp; <span id="posc" style="color:var(--muted)"></span></span>
+      <button class="btn" id="undobtn" title="Undo (U / Backspace)">↩ Undo</button>
+      <button class="btn" id="exitbtn">Exit</button>
+    </div>
+    <div class="pbar"><div class="pfill" id="pfill"></div></div>
+    <div class="cardbox" id="cardbox">
+      <div class="cardinner">
+        <div class="face front">
+          <div class="cat" id="fcat"></div>
+          <div class="q" id="fq"></div>
+          <div class="ringwrap">
+            <svg class="ring" viewBox="0 0 64 64">
+              <circle class="ring-bg" cx="32" cy="32" r="28"/>
+              <circle class="ring-fg" id="ringfg" cx="32" cy="32" r="28"/>
+              <text class="ring-txt" id="ringtxt" x="32" y="39" text-anchor="middle">20</text>
+            </svg>
+            <button class="btn blue" id="flipbtn">Flip card</button>
+          </div>
+        </div>
+        <div class="face back">
+          <div class="a-label">Answer</div>
+          <div class="photo" id="photo"></div>
+          <div class="a" id="ba"></div>
+          <div class="flagrow" id="bflag"></div>
+          <div id="bnote"></div>
+          <div class="grade">
+            <button class="btn primary" id="rightbtn">✓ I got it right</button>
+            <button class="btn danger" id="wrongbtn">✗ I got it wrong</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="kbd"><b>Space</b>/<b>Enter</b> flip &nbsp; <b>1</b> right &nbsp; <b>2</b> wrong &nbsp; <b>U</b>/<b>⌫</b> undo</div>
+  </div>
+
+  <!-- ===================== END ===================== -->
+  <div id="end" class="hidden">
+    <div class="endbox">
+      <h1 id="endtitle">Deck complete!</h1>
+      <div class="bigpct" id="endpct"></div>
+      <div class="endscore" id="endscore"></div>
+      <div class="endbtns">
+        <button class="btn primary" id="retrymissedbtn">Retry the cards I missed</button>
+        <button class="btn blue" id="replaybtn">Play this deck again</button>
+        <button class="btn" id="homebtn">Home</button>
+      </div>
+      <div class="wronglist" id="wronglist"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+/* ================= DATA (extracted verbatim from the original flashcards file) ================= */
+const CATS=["World Cup","Champions League","Euros","Copa América","AFCON & Asian Cup","Premier League","La Liga","Serie A","Bundesliga & Ligue 1","Transfers","Legends & Records","Managers","Rivalries","Women's World Cup","Women's Euro","Women's Club Football","Women's Legends & Records","Ballon d'Or & Awards","Stories & Tragedies","Stadiums & Origins","Nicknames","Strange Facts & Firsts","Iconic Matches","Football Culture"];
+const WCATS=new Set([13,14,15,16]);
+// Each card: [question, answer, catIndex, flagCode, wikiTitle(image source), note(optional)]
+const CARDS=[
+// ===== WORLD CUP =====
+["Which team was the first African nation to reach a World Cup quarter-final?","Cameroon (1990)",0,"cm","Cameroon national football team"],
+["Who scored West Germany's winning goal in the 1954 World Cup Final — the 'Miracle of Bern'?","Helmut Rahn — he scored twice in the 3–2 win over Hungary",0,"de","Helmut Rahn","Original said he scored the 'only goal' — the final finished 3–2."],
+["Which country was the first to win the World Cup outside its own continent?","Brazil (1958, in Sweden)",0,"br","Brazil national football team"],
+["Who is the only player to score in two consecutive World Cup finals?","Vavá (1958 and 1962)",0,"br","Vavá","Not the only player to score in two finals — Pelé, Breitner, Zidane and Mbappé also did. 'Consecutive' makes it correct."],
+["Which is the only nation to have played at every World Cup?","Brazil (all 22 tournaments)",0,"br","Brazil national football team"],
+["Which goalkeeper holds the record for most World Cup appearances?","Manuel Neuer (19 matches)",0,"de","Manuel Neuer"],
+["Who scored the only hat-trick in a men's World Cup Final?","Geoff Hurst (1966)",0,"gb-eng","Geoff Hurst"],
+["Which country won the 1978 World Cup?","Argentina",0,"ar","Argentina national football team"],
+["Who scored the 'Goal of the Century' at the 1986 World Cup?","Diego Maradona (vs England)",0,"ar","Diego Maradona"],
+["Which team did Argentina beat in the 1986 World Cup Final?","West Germany (3–2)",0,"de","Germany national football team"],
+["Who is the youngest player ever to score at a World Cup?","Pelé (17 years, 239 days in 1958)",0,"br","Pelé"],
+["Which country hosted the 1962 World Cup?","Chile",0,"cl","1962 FIFA World Cup"],
+["Who scored the winner in the 1966 quarter-final between England and Argentina?","Geoff Hurst (1–0)",0,"gb-eng","Geoff Hurst"],
+["Which team eliminated Italy in the 2010 World Cup group stage?","Slovakia (3–2)",0,"sk","Slovakia national football team"],
+["How many goals did Pelé score at the 1958 World Cup?","Six — including two in the final and a semi-final hat-trick",0,"br","Pelé","Original claimed four."],
+["Which country finished third at the 1998 World Cup?","Croatia",0,"hr","Croatia national football team"],
+["Who captained Brazil to the 1994 World Cup title?","Dunga",0,"br","Dunga"],
+["Which nation became the first Asian team to reach a World Cup semi-final?","South Korea (2002)",0,"kr","South Korea national football team"],
+["Who scored the fastest goal in a World Cup Final?","Johan Neeskens — 2nd-minute penalty, 1974",0,"nl","Johan Neeskens"],
+["Who is the all-time top scorer in World Cup history?","Lionel Messi — he shattered Miroslav Klose's long-standing record of 16 at the 2026 World Cup, with Kylian Mbappé also passing Klose",0,"ar","Lionel Messi","Updated 2026: Klose's 16, the original answer, was overtaken during the 2026 tournament."],
+["Who scored both goals in the 2002 World Cup Final?","Ronaldo (Brazil 2–0 Germany); he also won that tournament's Golden Boot with 8 goals",0,"br","Ronaldo (Brazilian footballer)"],
+["Which country hosted the 1990 World Cup?","Italy",0,"it","1990 FIFA World Cup"],
+["Who scored Argentina's winning goal in the 1986 World Cup Final?","Jorge Burruchaga",0,"ar","Jorge Burruchaga","Original asked about the 1990 final — Argentina lost that one 0–1 without scoring."],
+["Which country won the 1994 World Cup without losing a match?","Brazil",0,"br","Brazil national football team"],
+["How was the 1994 World Cup Final decided?","Penalty shootout — Roberto Baggio shot the decisive kick over the bar; Brazil won 3–2",0,"it","Roberto Baggio","No 'winning penalty' was needed and no keeper saved Baggio's kick — he skied it."],
+["Which African nation reached the 2010 World Cup quarter-finals?","Ghana",0,"gh","Ghana national football team"],
+["Who scored Ghana's goal in the 2010 quarter-final against Uruguay?","Sulley Muntari",0,"gh","Sulley Muntari"],
+["Who missed Ghana's last-minute penalty against Uruguay in 2010?","Asamoah Gyan (after Suárez's goal-line handball)",0,"gh","Asamoah Gyan"],
+["Who scored the opening goal of the 2010 World Cup?","Siphiwe Tshabalala (South Africa vs Mexico)",0,"za","Siphiwe Tshabalala"],
+["Who won the Golden Ball at the 2010 World Cup?","Diego Forlán",0,"uy","Diego Forlán"],
+["Who scored Spain's winning goal in the 2010 World Cup Final?","Andrés Iniesta (116th minute vs Netherlands)",0,"es","Andrés Iniesta"],
+["Which team did Spain beat in the 2010 semi-final?","Germany (1–0, Puyol header)",0,"de","Carles Puyol"],
+["Who won the Golden Boot at the 2010 World Cup?","Thomas Müller (5 goals — won on the assists tiebreak over Villa, Sneijder and Forlán)",0,"de","Thomas Müller"],
+["Who won the Golden Glove at the 2010 World Cup?","Iker Casillas",0,"es","Iker Casillas"],
+["Who scored Germany's winner in the 2014 World Cup Final?","Mario Götze (113'), assisted by André Schürrle",0,"de","Mario Götze"],
+["Which team beat Brazil 7–1 in the 2014 semi-final?","Germany",0,"de","Germany national football team"],
+["Who won the Golden Boot at the 2014 World Cup?","James Rodríguez (6 goals)",0,"co","James Rodríguez"],
+["Which keeper saved two penalties in the 2014 Argentina–Netherlands shootout?","Sergio Romero",0,"ar","Sergio Romero","That shootout was the semi-final, not the quarter-final as originally written."],
+["Who won the Golden Ball at the 2014 World Cup?","Lionel Messi",0,"ar","Lionel Messi"],
+["Who won the Golden Glove at the 2014 World Cup?","Manuel Neuer",0,"de","Manuel Neuer"],
+["Who scored the fastest goal in World Cup history?","Hakan Şükür — 10.8 seconds (Turkey vs South Korea, 2002)",0,"tr","Hakan Şükür","Original implied the record goal happened at the 2018 tournament."],
+["Who won the Golden Ball at the 2018 World Cup?","Luka Modrić",0,"hr","Luka Modrić"],
+["Who scored a hat-trick for England against Panama in 2018?","Harry Kane — he won the tournament's Golden Boot with 6 goals",0,"gb-eng","Harry Kane"],
+["Who scored Croatia's equaliser in the 2018 World Cup Final?","Ivan Perišić (Mandžukić also scored; France won 4–2)",0,"hr","Ivan Perišić"],
+["Who won the Golden Glove at the 2018 World Cup?","Thibaut Courtois",0,"be","Thibaut Courtois"],
+["Who opened the scoring in the 2022 World Cup Final?","Lionel Messi (penalty) — he also won the Golden Ball",0,"ar","Lionel Messi"],
+["Who scored Argentina's second goal in the 2022 World Cup Final?","Ángel Di María",0,"ar","Ángel Di María"],
+["Who won the Golden Glove at the 2022 World Cup?","Emiliano Martínez",0,"ar","Emiliano Martínez"],
+["Which team knocked Brazil out of the 2022 World Cup quarter-finals?","Croatia (on penalties)",0,"hr","Croatia national football team"],
+["Who won the Golden Boot at the 2022 World Cup?","Kylian Mbappé (8 goals, including a hat-trick in the final)",0,"fr","Kylian Mbappé"],
+["Who was the first player to score at five different World Cups?","Cristiano Ronaldo (2006–2022) — and in 2026 he became the first to score at SIX",0,"pt","Cristiano Ronaldo","Updated 2026: Ronaldo extended the record to six tournaments; Messi has also played at six but didn't score in 2010."],
+["Who scored the first-ever World Cup goal?","Lucien Laurent (France, 1930)",0,"fr","Lucien Laurent"],
+["Which country hosted — and won — the first World Cup?","Uruguay (1930)",0,"uy","1930 FIFA World Cup"],
+["Who is the only player to win three World Cups?","Pelé (1958, 1962, 1970)",0,"br","Pelé"],
+["Which country won the 1954 World Cup?","West Germany",0,"de","Germany national football team"],
+["Who won the Golden Ball at the 1998 World Cup?","Ronaldo (Brazil)",0,"br","Ronaldo (Brazilian footballer)"],
+["Which goalkeeper captained Italy to the 1982 World Cup?","Dino Zoff, aged 40",0,"it","Dino Zoff"],
+["Which nation has appeared in the most World Cup finals?","Germany (8)",0,"de","Germany national football team"],
+["Which nation has won the most World Cups?","Brazil (5)",0,"br","Brazil national football team"],
+["Who has played the most World Cup matches?","Lionel Messi — he extended his record past 30 at the 2026 World Cup; Cristiano Ronaldo is second on 25",0,"ar","Lionel Messi","Updated 2026: the original's '26' was Messi's total through 2022."],
+["Most goals at a single World Cup?","Just Fontaine — 13 in 1958",0,"fr","Just Fontaine"],
+["Which player scored at the 1994, 1998 and 2002 World Cups?","Gabriel Batistuta",0,"ar","Gabriel Batistuta"],
+["Who won the Golden Ball at the 2006 World Cup?","Zinedine Zidane",0,"fr","Zinedine Zidane"],
+["Who scored Italy's winning penalty in the 2006 World Cup Final shootout?","Fabio Grosso",0,"it","Fabio Grosso"],
+["Who won the Golden Boot at the 1986 World Cup?","Gary Lineker (6 goals)",0,"gb-eng","Gary Lineker"],
+["Who won the Golden Boot at the 1982 World Cup?","Paolo Rossi",0,"it","Paolo Rossi"],
+["Who won the Golden Ball at the 1994 World Cup?","Romário",0,"br","Romário"],
+["Who scored Brazil's famous fourth goal in the 1970 World Cup Final?","Carlos Alberto",0,"br","Carlos Alberto Torres","Original called it the 'winning goal' — Brazil won 4–1, so the winner came earlier."],
+["Who has won the World Cup as both player and manager?","Mário Zagallo, Franz Beckenbauer and Didier Deschamps",0,"fr","Didier Deschamps"],
+["Which team has lost the most World Cup finals without ever winning one?","Netherlands (1974, 1978, 2010)",0,"nl","Netherlands national football team"],
+["Which nation eliminated Brazil's great 1982 side?","Italy — Paolo Rossi scored a hat-trick in the 3–2 win",0,"it","Paolo Rossi"],
+["Against which team did Dennis Bergkamp score his famous 1998 World Cup goal?","Argentina (90th minute of the quarter-final)",0,"nl","Dennis Bergkamp"],
+["Who managed South Korea at the 2002 World Cup?","Guus Hiddink",0,"kr","Guus Hiddink"],
+["Which country won the first FIFA Confederations Cup (1992 King Fahd Cup)?","Argentina — Mexico won the 1999 edition",0,"ar","FIFA Confederations Cup"],
+// ===== CHAMPIONS LEAGUE =====
+["Which club won the first European Cup in 1956?","Real Madrid",1,"es","Real Madrid CF"],
+["Who scored the first goal in European Cup history?","João Baptista Martins (Sporting CP, 1955)",1,"pt","Sporting CP"],
+["Which club won the first five European Cups (1956–60)?","Real Madrid",1,"es","Real Madrid CF"],
+["Who scored four goals in the 1960 European Cup Final?","Ferenc Puskás — Di Stéfano added a hat-trick in the 7–3 win over Eintracht Frankfurt",1,"hu","Ferenc Puskás","Original asked for a 'hat-trick' — Puskás actually scored four."],
+["Which club was the first British winner of the European Cup?","Celtic (1967) — the 'Lisbon Lions'",1,"gb-sct","Celtic F.C."],
+["Which was the first English club to win the European Cup?","Manchester United (1968) — Bobby Charlton scored twice in the final",1,"gb-eng","Bobby Charlton","Original answered 'Celtic', which is a Scottish club."],
+["Which club beat Real Madrid in the 1962 European Cup Final?","Benfica (5–3)",1,"pt","SL Benfica"],
+["Which Dutch club won three straight European Cups (1971–73)?","Ajax",1,"nl","AFC Ajax"],
+["Which managers led Ajax to those three consecutive titles?","Rinus Michels (1971) and Ștefan Kovács (1972, 1973)",1,"nl","Rinus Michels","No single manager won all three — the original question assumed one did."],
+["Who captained Liverpool to their first European Cup in 1977?","Emlyn Hughes",1,"gb-eng","Emlyn Hughes"],
+["Which English club won back-to-back European Cups in 1979 and 1980 — and under whom?","Nottingham Forest, managed by Brian Clough",1,"gb-eng","Brian Clough"],
+["Which club won the 1983 European Cup?","Hamburger SV",1,"de","Hamburger SV"],
+["Which Italian club won the 1985 European Cup?","Juventus (the Heysel final)",1,"it","Juventus F.C."],
+["Which Romanian club won the 1986 European Cup?","Steaua București — keeper Helmuth Duckadam saved all four penalties in the shootout",1,"ro","Helmuth Duckadam"],
+["Which was the first Italian club to win the European Cup?","AC Milan (1963)",1,"it","A.C. Milan"],
+["Which club won the 1988 European Cup?","PSV Eindhoven",1,"nl","PSV Eindhoven"],
+["Which surprise club won the 1991 European Cup?","Red Star Belgrade",1,"rs","Red Star Belgrade"],
+["Who scored Barcelona's winner in the 1992 European Cup Final against Sampdoria?","Ronald Koeman (extra-time free kick) — Johan Cruyff was the manager",1,"nl","Ronald Koeman"],
+["Which club won the first competition renamed 'Champions League' in 1993?","Marseille — the first French winner, beating AC Milan",1,"fr","Olympique de Marseille","Updated: no longer the only French winner — PSG won it in 2025 and retained it in 2026."],
+["Who scored in AC Milan's 4–0 win over Barcelona in the 1994 final?","Daniele Massaro (2), Dejan Savićević and Marcel Desailly",1,"it","Daniele Massaro","Original omitted Savićević's goal; there was no hat-trick."],
+["Who scored for Ajax in the 1995 final, under Louis van Gaal?","Patrick Kluivert (1–0 vs AC Milan)",1,"nl","Patrick Kluivert"],
+["Who scored twice for Borussia Dortmund in the 1997 final against Juventus?","Karl-Heinz Riedle (Lars Ricken chipped the third)",1,"de","Karl-Heinz Riedle"],
+["Who scored the only goal of the 1998 final for Real Madrid?","Predrag Mijatović (vs Juventus)",1,"es","Predrag Mijatović"],
+["Who scored Manchester United's stoppage-time goals in the 1999 final vs Bayern?","Teddy Sheringham (91') and Ole Gunnar Solskjær (93') — under Sir Alex Ferguson",1,"gb-eng","Ole Gunnar Solskjær"],
+["Which club did Real Madrid beat in the 2000 final?","Valencia (3–0)",1,"es","Valencia CF"],
+["Who scored the famous volley in the 2002 final — and who assisted it?","Zinedine Zidane, assisted by Roberto Carlos",1,"fr","Zinedine Zidane"],
+["Who was Player of the Match in the 2003 final between AC Milan and Juventus?","Goalkeeper Dida, for his shootout saves",1,"br","Dida (footballer, born 1973)"],
+["Which club did Porto beat in the 2004 final under José Mourinho?","Monaco (3–0)",1,"pt","FC Porto"],
+["Who scored Liverpool's first goal in the 2005 'Miracle of Istanbul'?","Steven Gerrard — Jerzy Dudek later made the decisive shootout save",1,"gb-eng","Steven Gerrard"],
+["Who scored Barcelona's winner in the 2006 final vs Arsenal?","Juliano Belletti — Sol Campbell had put Arsenal ahead",1,"br","Juliano Belletti"],
+["Which club did Arsenal beat in the 2006 semi-final?","Villarreal",1,"es","Villarreal CF"],
+["Who scored both AC Milan goals in the 2007 final revenge win over Liverpool?","Filippo Inzaghi",1,"it","Filippo Inzaghi"],
+["Who scored Manchester United's opener in the 2008 final?","Cristiano Ronaldo",1,"pt","Cristiano Ronaldo","Original called it an 'equaliser' — it was the opening goal; Lampard equalised for Chelsea."],
+["Whose penalty did Edwin van der Sar save to win the 2008 shootout?","Nicolas Anelka's",1,"nl","Edwin van der Sar"],
+["Who scored in Barcelona's 2–0 win over Manchester United in the 2009 final?","Samuel Eto'o (the winner) and Lionel Messi",1,"es","Samuel Eto'o","Original credited Messi with the 'winning goal' — Eto'o scored first."],
+["Who scored both goals for Inter Milan in the 2010 final against Bayern?","Diego Milito — completing Mourinho's treble",1,"ar","Diego Milito"],
+["Who scored Barcelona's third goal in the 2011 final vs Manchester United?","David Villa",1,"es","David Villa"],
+["How did Chelsea win the 2012 final against Bayern in Munich?","Drogba's 88th-minute equaliser, then his winning penalty in the shootout — Robben had missed an extra-time penalty; Di Matteo was the manager",1,"ci","Didier Drogba"],
+["Who scored Bayern's winner against Dortmund in the 2013 final?","Arjen Robben (89') — Gündoğan scored Dortmund's penalty",1,"nl","Arjen Robben","Original dated this to the '2012 final' — Bayern actually LOST the 2012 final to Chelsea."],
+["Which club beat Barcelona 7–0 on aggregate in the 2013 semi-finals?","Bayern Munich",1,"de","FC Bayern Munich"],
+["Who scored Real Madrid's 93rd-minute equaliser in the 2014 final?","Sergio Ramos — Real went on to beat Atlético 4–1 after extra time",1,"es","Sergio Ramos"],
+["Who scored in Barcelona's 3–1 win over Juventus in the 2015 final?","Rakitić, Suárez and Neymar (Morata equalised for Juve)",1,"es","Ivan Rakitić"],
+["Who were the joint top scorers of the 2014–15 Champions League?","Messi, Ronaldo and Neymar — 10 goals each",1,"ar","Neymar"],
+["How did Real Madrid win the 2016 final against Atlético?","Ramos opener; Griezmann hit the crossbar with a penalty; Ronaldo scored the winning kick in the shootout",1,"es","Sergio Ramos"],
+["Who scored twice in Real Madrid's 4–1 win over Juventus in the 2017 final?","Cristiano Ronaldo — Mandžukić replied with a stunning volley",1,"pt","Cristiano Ronaldo"],
+["Who scored the overhead-kick winner in the 2018 final against Liverpool?","Gareth Bale — Loris Karius made two costly errors",1,"gb-wls","Gareth Bale"],
+["Which manager won three consecutive Champions Leagues (2016–18)?","Zinedine Zidane, with Real Madrid",1,"fr","Zinedine Zidane"],
+["Which club completed the 6–1 'Remontada' against PSG in 2017?","Barcelona — Sergi Roberto scored the decisive goal in the 95th minute",1,"es","Sergi Roberto"],
+["Which club overturned a 4–1 first-leg deficit against Barcelona in 2018?","Roma — won 3–0, Kostas Manolas heading the decisive goal",1,"it","Kostas Manolas"],
+["Who scored Ajax's opener at the Bernabéu in their 2019 last-16 upset of Real Madrid?","Hakim Ziyech (Ajax won 4–1)",1,"ma","Hakim Ziyech"],
+["Who completed Tottenham's 2019 semi-final comeback against Ajax?","Lucas Moura — a hat-trick, with the winner in the 96th minute",1,"br","Lucas Moura"],
+["How did Liverpool win the 2019 final against Tottenham?","Salah penalty (2nd minute) and Origi (87') — Alisson was Goalkeeper of the Season; Klopp the manager",1,"gb-eng","Divock Origi"],
+["Who scored the only goal of the 2020 final — Bayern 1–0 PSG?","Kingsley Coman",1,"fr","Kingsley Coman"],
+["Who scored twice against his parent club in Bayern's 8–2 win over Barcelona in 2020?","Philippe Coutinho (on loan from Barça) — including the eighth goal",1,"br","Philippe Coutinho"],
+["Who was UEFA Men's Player of the Year for 2019–20?","Robert Lewandowski",1,"pl","Robert Lewandowski"],
+["Who scored Chelsea's winner in the 2021 final against Manchester City?","Kai Havertz — at the Estádio do Dragão in Porto; N'Golo Kanté was Player of the Season",1,"de","Kai Havertz"],
+["Who scored the only goal of the 2022 final — Real Madrid 1–0 Liverpool?","Vinícius Júnior — Thibaut Courtois made nine saves",1,"br","Vinícius Júnior"],
+["Whose second-half hat-trick knocked PSG out of the 2021–22 Champions League?","Karim Benzema's, after Real trailed 2–0 on aggregate",1,"fr","Karim Benzema"],
+["Who scored Real Madrid's dramatic late goals against Manchester City in the 2022 semi-final?","Rodrygo (90' and 91') — Benzema won it in extra time",1,"br","Rodrygo"],
+["Who scored Manchester City's winner in the 2023 final against Inter?","Rodri — Ederson denied Lukaku late on; Guardiola completed the treble",1,"es","Rodri"],
+["Who scored in Real Madrid's 2–0 win over Borussia Dortmund in the 2024 final?","Dani Carvajal and Vinícius Júnior — Courtois made key saves",1,"es","Dani Carvajal"],
+["Which club has won the most European Cup / Champions League titles?","Real Madrid (15) — also the most finals played and most goals scored in the competition",1,"es","Real Madrid CF"],
+["Which player has won the most European Cups?","Paco Gento (6, all with Real Madrid)",1,"es","Paco Gento"],
+["Who has scored the most Champions League goals — and made the most appearances?","Cristiano Ronaldo (140 goals)",1,"pt","Cristiano Ronaldo"],
+["Which goalkeeper has the most Champions League clean sheets?","Iker Casillas",1,"es","Iker Casillas"],
+["Who are the youngest and oldest Champions League goalscorers?","Ansu Fati (17) and Pepe (40)",1,"es","Ansu Fati"],
+["What is the fastest goal in Champions League history?","Roy Makaay — 10.12 seconds, for Bayern against Real Madrid (2007)",1,"nl","Roy Makaay"],
+["What is the fastest goal in a Champions League final?","Paolo Maldini — around 50 seconds, 2005 vs Liverpool",1,"it","Paolo Maldini"],
+["Which club has lost the most Champions League finals?","Juventus (7)",1,"it","Juventus F.C."],
+["Which manager has won the most Champions League titles?","Carlo Ancelotti (5 — with AC Milan and Real Madrid)",1,"it","Carlo Ancelotti"],
+["Which player won the Champions League with three different clubs?","Clarence Seedorf (Ajax, Real Madrid, AC Milan)",1,"nl","Clarence Seedorf"],
+["Who has scored Champions League goals for six different clubs?","Zlatan Ibrahimović (Ajax, Juventus, Inter, Barcelona, Milan, PSG)",1,"se","Zlatan Ibrahimović"],
+["Which country has produced the most different Champions League-winning clubs?","England (6 clubs)",1,"gb-eng","UEFA Champions League"],
+["Who has scored in three different Champions League finals?","Cristiano Ronaldo (2008, 2014, 2017) — he won the trophy with both Manchester United and Real Madrid",1,"pt","Cristiano Ronaldo"],
+["Who was the first African player to win the Champions League?","Abedi Pelé (Marseille, 1993)",1,"gh","Abedi Pele"],
+["Which club won the 2008 Champions League without losing a match?","Manchester United (2007–08)",1,"gb-eng","Manchester United F.C."],
+["Has any player scored a hat-trick in a Champions League-era final?","No — the last final hat-tricks came in the old European Cup (Puskás and Di Stéfano, 1960)",1,"hu","Ferenc Puskás"],
+// ===== EUROS =====
+["Which country won the first European Championship in 1960?","Soviet Union",2,"ru","Soviet Union national football team"],
+["Who scored the golden-goal winner in the Euro 2000 final?","David Trezeguet (France vs Italy)",2,"fr","David Trezeguet"],
+["Which nation hosted Euro 2004 — and who won it?","Portugal hosted; Greece won, managed by Otto Rehhagel",2,"gr","Greece national football team"],
+["Who scored Greece's winners against France (QF) and in the Euro 2004 final?","Angelos Charisteas",2,"gr","Angelos Charisteas"],
+["Which country won Euro 1988, sealed by a famous volley?","Netherlands — Marco van Basten's volley in the final",2,"nl","Marco van Basten"],
+["Who won Euro 96 — and who scored the first golden goal in a major final?","Germany — Oliver Bierhoff",2,"de","Oliver Bierhoff"],
+["How did England win their Euro 96 quarter-final shootout against Spain?","David Seaman saved Nadal's kick after Shearer, Platt, Pearce and Gascoigne all scored",2,"gb-eng","David Seaman","Original asked for a 'winning penalty' — the tie actually ended on Seaman's save."],
+["Who scored the only goal of the Euro 2008 final for Spain?","Fernando Torres (vs Germany)",2,"es","Fernando Torres"],
+["Which team won Euro 2016 without winning a single group game?","Portugal — Éder scored the final's only goal against France",2,"pt","Portugal national football team","Original said Portugal 'lost' their opener — they drew all three group matches."],
+["Who hosted Euro 2012 — and who opened the scoring in the final?","Poland & Ukraine hosted; David Silva began Spain's 4–0 win over Italy",2,"es","David Silva"],
+["Who won the Golden Boot at Euro 2020?","Cristiano Ronaldo (5 goals, on the assists tiebreak over Patrik Schick)",2,"pt","Cristiano Ronaldo"],
+["Which country won Euro 1992 after being invited at the last moment?","Denmark (replacing Yugoslavia)",2,"dk","Denmark national football team"],
+["Who scored the original 'Panenka' penalty in the Euro 1976 final?","Antonín Panenka (Czechoslovakia vs West Germany)",2,"cz","Antonín Panenka"],
+// ===== COPA AMÉRICA =====
+["Which country won the first Copa América in 1916?","Uruguay",3,"uy","Uruguay national football team"],
+["Which nation has won the most Copa América titles?","Argentina (16, after winning in 2024)",3,"ar","Argentina national football team"],
+["Who scored in Brazil's 3–0 win in the 2007 Copa América Final?","Júlio Baptista, an Ayala own goal, and Dani Alves",3,"br","Júlio Baptista","Original credited Dani Alves with the 'winning goal' — he scored the third."],
+["Which country won Copa América 2011 — and who won the Golden Boot?","Uruguay won; Paolo Guerrero (Peru) took the Golden Boot",3,"uy","Paolo Guerrero"],
+["How did Chile win their first Copa América in 2015?","Beat Argentina on penalties — Alexis Sánchez scored the winning kick",3,"cl","Alexis Sánchez"],
+["Who won the 2016 Copa América Centenario, hosted by the USA?","Chile — beating Argentina on penalties again; Francisco Silva scored the winning kick",3,"cl","Chile national football team"],
+["What happened to Messi's penalty in the 2016 Copa América Final shootout?","He shot over the bar — no save was involved",3,"ar","Lionel Messi","Original wrongly implied Claudio Bravo saved it."],
+["Who won Copa América 2019 — and who opened the scoring in the final?","Brazil beat Peru 3–1; Everton scored first, and Alisson won the Golden Glove",3,"br","Brazil national football team"],
+["How did Argentina win Copa América 2021?","Beat Brazil 1–0 at the Maracanã — Di María scored, assisted by Rodrigo De Paul",3,"ar","Ángel Di María"],
+["Who shared the Golden Boot at Copa América 2021?","Lionel Messi and Luis Díaz (4 goals each) — Messi was also named best player",3,"ar","Luis Díaz"],
+["Who won Copa América 2024, hosted by the USA?","Argentina — a record 16th title; Lautaro Martínez won the Golden Boot and scored the final's only goal vs Colombia",3,"ar","Lautaro Martínez"],
+["Who scored Argentina's winning goal in the Copa América 2024 semi-final?","Julián Álvarez opened the 2–0 win over Canada (Messi added the second)",3,"ar","Julián Álvarez"],
+// ===== AFCON & ASIAN CUP =====
+["Which country has won the most Africa Cup of Nations titles?","Egypt (7)",4,"eg","Egypt national football team"],
+["Who won AFCON 2019 — and who scored the final's winner?","Algeria — Baghdad Bounedjah's deflected 2nd-minute goal beat Senegal",4,"dz","Baghdad Bounedjah"],
+["How did Senegal win AFCON 2021?","Beat Egypt on penalties — Sadio Mané scored the winning kick; Édouard Mendy was best goalkeeper",4,"sn","Sadio Mané"],
+["Who hosted and won AFCON 2023 (played in 2024)?","Ivory Coast — beating Nigeria 2–1, with Sébastien Haller scoring the winner",4,"ci","Sébastien Haller"],
+["Which country has won the most AFC Asian Cups?","Japan (4)",4,"jp","Japan national football team"],
+["Who won the 2019 Asian Cup — and who scored the final's opener?","Qatar — Almoez Ali opened the 3–1 win over Japan with a bicycle kick, setting a tournament scoring record",4,"qa","Almoez Ali"],
+["Who scored a hat-trick of penalties in the 2023 Asian Cup Final?","Akram Afif — against Jordan, as Qatar retained the title",4,"qa","Akram Afif","Original placed the hat-trick in the semi-final vs Iran — it was in the final."],
+// ===== PREMIER LEAGUE =====
+["Which club won the first Premier League title in 1992–93?","Manchester United",5,"gb-eng","Manchester United F.C."],
+["Who scored the first-ever Premier League goal?","Brian Deane (Sheffield United vs Manchester United, 1992)",5,"gb-eng","Brian Deane"],
+["Who was the first player to score 100 Premier League goals?","Alan Shearer",5,"gb-eng","Alan Shearer"],
+["Which player holds the record for most Premier League assists?","Ryan Giggs (162)",5,"gb-wls","Ryan Giggs"],
+["Which goalkeeper has the most Premier League clean sheets?","Petr Čech (202)",5,"cz","Petr Čech"],
+["Who scored the fastest Premier League hat-trick?","Sadio Mané — 2 minutes 56 seconds for Southampton (2015)",5,"sn","Sadio Mané"],
+["Which club completed the only unbeaten Premier League season?","Arsenal, 2003–04 — 'The Invincibles'",5,"gb-eng","Arsenal F.C."],
+["Did any team go unbeaten in the 2017–18 Premier League?","No — Man City won with 100 points but lost to Liverpool; Arsenal 2003–04 remain the only Invincibles",5,"gb-eng","Manchester City F.C.","Original question implied a team did."],
+["What is the record for goals in a single Premier League season?","Erling Haaland — 36 in 2022–23 (the 42-game record is 34, by Cole and Shearer)",5,"no","Erling Haaland","Original asked who scored 50 in a season — no one ever has."],
+["How did Leicester City win the 2015–16 Premier League?","Under Claudio Ranieri — the title was sealed when Tottenham drew 2–2 at Chelsea",5,"gb-eng","Leicester City F.C."],
+["Who scored Manchester City's famous 93:20 title-winning goal in 2012?","Sergio Agüero vs QPR — City won the 2011–12 title on goal difference",5,"ar","Sergio Agüero"],
+["Who scored the fastest Premier League goal?","Shane Long — 7.69 seconds (Southampton vs Watford, 2019)",5,"ie","Shane Long"],
+["Who won the first Premier League Manager of the Month award (August 1993)?","Alex Ferguson",5,"gb-sct","Alex Ferguson"],
+["Which club did Manchester United beat in the 1999 FA Cup Final?","Newcastle United",5,"gb-eng","Newcastle United F.C."],
+["Which was José Mourinho's first club in England?","Chelsea (2004)",5,"pt","José Mourinho"],
+["Who scored Manchester United's winner in the 2008 FIFA Club World Cup Final?","Wayne Rooney",5,"gb-eng","Wayne Rooney"],
+["Who won the Premier League Golden Glove in 2018–19?","Alisson (Liverpool)",5,"br","Alisson"],
+["Who recorded 20 assists in the 2019–20 Premier League season?","Kevin De Bruyne (equalling Thierry Henry's record)",5,"be","Kevin De Bruyne"],
+["Who were the last champions of the old First Division before the Premier League?","Leeds United (1991–92)",5,"gb-eng","Leeds United F.C."],
+["Who was the first £100 million Premier League transfer?","Jack Grealish (Aston Villa to Manchester City, 2021)",5,"gb-eng","Jack Grealish"],
+["Which club has won the most FA Cups?","Arsenal (14)",5,"gb-eng","Arsenal F.C."],
+// ===== LA LIGA =====
+["Which club has won the most La Liga titles?","Real Madrid",6,"es","Real Madrid CF"],
+["Who holds the record for most La Liga goals?","Lionel Messi (474)",6,"ar","Lionel Messi"],
+["Who won the Pichichi Trophy in 2011–12?","Lionel Messi, with a record 50 league goals",6,"ar","Lionel Messi","Original said Cristiano Ronaldo — he scored 46 that season; Messi won it."],
+["Which club won La Liga in 2013–14, breaking the Barça–Real duopoly?","Atlético Madrid — clinched with a 1–1 draw at Barcelona (Godín scored)",6,"es","Atlético Madrid"],
+["Which club ended Real Madrid's 22-game winning streak in 2014–15?","Valencia (2–1, January 2015)",6,"es","Valencia CF"],
+["Who scored the famous solo winner in the 2014 Copa del Rey Final?","Gareth Bale — sprinting past Marc Bartra to beat Barcelona",6,"gb-wls","Gareth Bale"],
+["Who scored the extra-time winner in the 2013 Copa del Rey Final?","Miranda — Atlético beat Real Madrid 2–1",6,"br","Atlético Madrid"],
+["Which Spanish club won the 2004 UEFA Cup?","Valencia",6,"es","Valencia CF"],
+["Which club has won the most Copa del Rey trophies?","Barcelona",6,"es","FC Barcelona"],
+["Which goalkeepers share the record for most Zamora Trophies?","Antoni Ramallets and Víctor Valdés (5 each)",6,"es","Víctor Valdés","Original named only Ramallets — the record is shared."],
+["Against whom did Messi score his 500th Barcelona goal?","Real Madrid — a last-minute Clásico winner at the Bernabéu (April 2017)",6,"ar","Lionel Messi"],
+["Against which club did Messi score his first senior hat-trick?","Real Madrid (March 2007, aged 19)",6,"ar","Lionel Messi"],
+["Which club leads the all-time competitive El Clásico head-to-head?","Real Madrid",6,"es","El Clásico"],
+// ===== SERIE A =====
+["Which club has won the most Serie A titles?","Juventus",7,"it","Juventus F.C."],
+["Which club won the 2009–10 Scudetto as part of a historic treble?","Inter Milan, under José Mourinho",7,"it","Inter Milan"],
+["Which club ended Juventus' nine-year Serie A title streak in 2021?","Inter Milan (2020–21, under Antonio Conte)",7,"it","Inter Milan"],
+["Who scored 36 Serie A goals in the 2015–16 season?","Gonzalo Higuaín (Napoli)",7,"ar","Gonzalo Higuaín"],
+["Which club did Andrea Pirlo join after AC Milan?","Juventus (2011, on a free transfer)",7,"it","Andrea Pirlo"],
+["Which goalkeeper has the most Serie A appearances?","Gianluigi Buffon (657)",7,"it","Gianluigi Buffon"],
+["Which club won the 2022–23 Serie A title?","Napoli — their first Scudetto since the Maradona era",7,"it","S.S.C. Napoli"],
+["Who scored the famous bicycle kick against Juventus in the 2018 Champions League?","Cristiano Ronaldo, for Real Madrid — the Juve fans applauded him",7,"pt","Cristiano Ronaldo"],
+["Which teenage goalkeeper became AC Milan's starter in 2015?","Gianluigi Donnarumma, aged 16",7,"it","Gianluigi Donnarumma"],
+["Who was Serie A's top scorer in 2020–21?","Cristiano Ronaldo (29 goals)",7,"pt","Cristiano Ronaldo"],
+["Which club did Zlatan Ibrahimović join after Inter Milan?","Barcelona (2009)",7,"se","Zlatan Ibrahimović"],
+// ===== BUNDESLIGA & LIGUE 1 =====
+["Which club has won the most Bundesliga titles?","Bayern Munich",8,"de","FC Bayern Munich"],
+["Who is Bayern Munich's all-time top scorer?","Gerd Müller",8,"de","Gerd Müller"],
+["Who scored 41 Bundesliga goals in 2020–21?","Robert Lewandowski — breaking Gerd Müller's single-season record of 40",8,"pl","Robert Lewandowski"],
+["Who scored five goals in nine minutes against Wolfsburg in 2015?","Robert Lewandowski (as a substitute for Bayern)",8,"pl","Robert Lewandowski"],
+["Which club won the 2010–11 Bundesliga, interrupting Bayern's dominance?","Borussia Dortmund, under Jürgen Klopp",8,"de","Borussia Dortmund"],
+["Which club did Jürgen Klopp manage before Liverpool?","Borussia Dortmund — where his 'Gegenpressing' style became famous",8,"de","Jürgen Klopp"],
+["Which German club won the 1997 UEFA Cup?","Schalke 04",8,"de","FC Schalke 04"],
+["Who lost the 2022–23 Bundesliga title on the final day?","Borussia Dortmund — they drew with Mainz, and Bayern won the title on goal difference",8,"de","Borussia Dortmund"],
+["Who won the Bundesliga Golden Boot in 2016–17?","Pierre-Emerick Aubameyang (31 goals)",8,"ga","Pierre-Emerick Aubameyang"],
+["Which club won Ligue 1 in 2011–12, just before PSG's era began?","Montpellier — PSG's run of titles started in 2012–13",8,"fr","Montpellier HSC"],
+["Who was Ligue 1's top scorer in 2016–17?","Edinson Cavani (35) — he became PSG's all-time top scorer, later passed by Mbappé",8,"uy","Edinson Cavani"],
+["Which club shocked PSG to win Ligue 1 in 2020–21?","Lille",8,"fr","Lille OSC"],
+["Which was Zlatan Ibrahimović's first Ligue 1 club?","Paris Saint-Germain (2012)",8,"se","Paris Saint-Germain F.C."],
+// ===== TRANSFERS =====
+["Which club did Neymar join after Santos?","Barcelona (2013)",9,"br","Neymar"],
+["Which transfer set the world record in 2017?","Neymar — Barcelona to PSG for €222 million",9,"br","Neymar"],
+["Which club did Cristiano Ronaldo join after Sporting CP?","Manchester United (2003) — then Real Madrid in 2009 for a then-record £80m",9,"pt","Cristiano Ronaldo"],
+["Which club did Zinedine Zidane join after Juventus?","Real Madrid (2001, a world record at the time)",9,"fr","Zinedine Zidane"],
+["Which club did Ronaldinho join after Paris Saint-Germain?","Barcelona (2003)",9,"br","Ronaldinho"],
+["Which club did Thierry Henry join after Arsenal?","Barcelona (2007)",9,"fr","Thierry Henry"],
+["Which club did Luis Suárez join after Liverpool?","Barcelona (2014)",9,"uy","Luis Suárez"],
+["Which club did Karim Benzema join after Lyon?","Real Madrid (2009)",9,"fr","Karim Benzema"],
+["Which club did Luka Modrić join after Tottenham?","Real Madrid (2012)",9,"hr","Luka Modrić"],
+["Which club did Mohamed Salah join Liverpool from?","AS Roma (2017)",9,"eg","Mohamed Salah"],
+["Which club did Kevin De Bruyne join Manchester City from?","Wolfsburg (2015)",9,"be","Kevin De Bruyne"],
+["Which club did Robert Lewandowski join from Borussia Dortmund?","Bayern Munich (2014, on a free transfer)",9,"pl","Robert Lewandowski"],
+["Which club did Zlatan Ibrahimović join after PSG?","Manchester United (2016)",9,"se","Zlatan Ibrahimović"],
+["Which clubs has Erling Haaland's career path run through?","Molde → RB Salzburg → Borussia Dortmund → Manchester City (2022)",9,"no","Erling Haaland"],
+["Which club did Jude Bellingham join before Real Madrid?","Borussia Dortmund",9,"gb-eng","Jude Bellingham"],
+["Which club did Kylian Mbappé join PSG from?","Monaco (loan 2017, permanent in 2018)",9,"fr","Kylian Mbappé"],
+["Which club did Diego Maradona join after Barcelona?","Napoli (1984)",9,"ar","Diego Maradona"],
+["Which club did Johan Cruyff join after leaving Ajax as a player?","Barcelona (1973)",9,"nl","Johan Cruyff"],
+["Which club did Alfredo Di Stéfano leave to join Real Madrid?","Millonarios (Colombia)",9,"ar","Alfredo Di Stéfano"],
+// ===== LEGENDS & RECORDS =====
+["Who was nicknamed 'The Black Pearl'?","Pelé",10,"br","Pelé"],
+["Which player is known as 'Der Kaiser'?","Franz Beckenbauer",10,"de","Franz Beckenbauer"],
+["Which player is known as 'The Divine Ponytail'?","Roberto Baggio",10,"it","Roberto Baggio"],
+["Which goalkeeper — nicknamed 'The Black Spider' — is the only keeper to win the Ballon d'Or?","Lev Yashin (Ballon d'Or 1963)",10,"ru","Lev Yashin"],
+["Who won the first Ballon d'Or in 1956?","Stanley Matthews",10,"gb-eng","Stanley Matthews"],
+["Who was the first Brazilian to win the Ballon d'Or?","Ronaldo (1997)",10,"br","Ronaldo (Brazilian footballer)"],
+["Who won the 1995 Ballon d'Or — the first African winner?","George Weah, still the only Liberian winner",10,"lr","George Weah"],
+["Who won the 1991 Ballon d'Or?","Jean-Pierre Papin",10,"fr","Jean-Pierre Papin"],
+["Who won the 2018 Ballon d'Or, ending the Messi–Ronaldo decade?","Luka Modrić",10,"hr","Luka Modrić"],
+["Who won the 2022 Ballon d'Or?","Karim Benzema",10,"fr","Karim Benzema"],
+["Which player has won the most Ballon d'Or awards?","Lionel Messi (8)",10,"ar","Lionel Messi"],
+["Who scored 91 goals in the 2012 calendar year?","Lionel Messi",10,"ar","Lionel Messi"],
+["Who has the most goals and most caps in men's international football?","Cristiano Ronaldo",10,"pt","Cristiano Ronaldo"],
+["Which goalkeeper has the most international clean sheets?","Iker Casillas",10,"es","Iker Casillas","Original said Buffon — Casillas holds the record."],
+["Which club has won the most Europa League titles?","Sevilla",10,"es","Sevilla FC"],
+["Which club has won the most Copa Libertadores titles?","Independiente (7)",10,"ar","Club Atlético Independiente"],
+["Which club won the first FIFA Club World Cup in 2000?","Corinthians",10,"br","Sport Club Corinthians Paulista"],
+["Which club did George Best become famous playing for?","Manchester United",10,"gb-nir","George Best"],
+["What did José Mourinho do before management?","He was Sir Bobby Robson's interpreter/translator (and a PE teacher)",10,"pt","José Mourinho"],
+["Which country won the first FIFA U-20 World Cup in 1977?","Soviet Union",10,"ru","FIFA U-20 World Cup"],
+["Who scored the 'Hand of God' and the 'Goal of the Century' in the same match?","Diego Maradona — vs England, 1986 quarter-final",10,"ar","Diego Maradona"],
+// ===== MANAGERS =====
+["Which manager won the 1999 treble with Manchester United?","Sir Alex Ferguson",11,"gb-sct","Alex Ferguson"],
+["Which manager perfected 'tiki-taka' and won a sextuple with Barcelona in 2009?","Pep Guardiola — he later completed the 2023 treble with Manchester City",11,"es","Pep Guardiola"],
+["Which manager won the Champions League with Porto (2004) and the treble with Inter (2010)?","José Mourinho — he also won the 2014–15 Premier League with Chelsea",11,"pt","José Mourinho"],
+["Which manager won the 2010 World Cup with Spain?","Vicente del Bosque",11,"es","Vicente del Bosque"],
+["Which manager coached Germany to the 2014 World Cup?","Joachim Löw",11,"de","Joachim Löw"],
+["Which manager won the 2006 World Cup with Italy?","Marcello Lippi",11,"it","Marcello Lippi"],
+["Which manager won the 1998 World Cup with France?","Aimé Jacquet — Didier Deschamps was his captain",11,"fr","Aimé Jacquet"],
+["Which manager won the 1995 Champions League with Ajax?","Louis van Gaal",11,"nl","Louis van Gaal"],
+["Which manager led Leicester City to the 2016 Premier League title?","Claudio Ranieri",11,"it","Claudio Ranieri"],
+["Which manager won the 2012 Champions League with Chelsea?","Roberto Di Matteo",11,"it","Roberto Di Matteo"],
+["Which manager won the 2019 Champions League with Liverpool?","Jürgen Klopp",11,"de","Jürgen Klopp"],
+// ===== RIVALRIES =====
+["What is the Real Madrid–Barcelona rivalry called?","El Clásico",12,"es","El Clásico"],
+["What is the Liverpool–Manchester United rivalry called?","The North-West Derby",12,"gb-eng","Liverpool F.C."],
+["What is the Celtic–Rangers rivalry called?","The Old Firm",12,"gb-sct","Old Firm"],
+["What is the Milan derby called?","Derby della Madonnina",12,"it","Derby della Madonnina"],
+["What is the Rome derby called?","Derby della Capitale",12,"it","Derby della Capitale"],
+["What is the Boca Juniors–River Plate derby called?","The Superclásico",12,"ar","Superclásico"],
+// ===== WOMEN'S WORLD CUP =====
+["When and where was the first Women's World Cup — and who won it?","1991 in China — the USA won, beating Norway 2–1 with two Michelle Akers goals",13,"us","Michelle Akers"],
+["Which nation has won the most Women's World Cups?","USA (4 — 1991, 1999, 2015, 2019)",13,"us","United States women's national soccer team"],
+["Who won the 2023 Women's World Cup?","Spain — 1–0 over England, with Olga Carmona scoring the winner",13,"es","Olga Carmona"],
+["Who won the Golden Ball at the 2023 Women's World Cup?","Aitana Bonmatí",13,"es","Aitana Bonmatí"],
+["Who won the Golden Boot at the 2023 Women's World Cup?","Hinata Miyazawa (Japan, 5 goals)",13,"jp","Hinata Miyazawa"],
+["Who won the Golden Glove at the 2023 Women's World Cup?","Mary Earps (England)",13,"gb-eng","Mary Earps"],
+["Which countries co-hosted the 2023 Women's World Cup?","Australia and New Zealand — the first co-hosted and first Southern Hemisphere edition",13,"au","2023 FIFA Women's World Cup"],
+["Who won the 2019 Women's World Cup — and who took the Golden Ball and Boot?","USA beat the Netherlands 2–0; Megan Rapinoe won both awards",13,"us","Megan Rapinoe"],
+["Who scored a hat-trick in the first 16 minutes of the 2015 Women's World Cup Final?","Carli Lloyd (USA 5–2 Japan) — including a goal from the halfway line",13,"us","Carli Lloyd"],
+["Which nation won the 2011 Women's World Cup?","Japan — beating the USA on penalties; Homare Sawa won the Golden Ball and Boot",13,"jp","Homare Sawa"],
+["Who is the all-time top scorer in Women's World Cup history?","Marta (Brazil, 17 goals)",13,"br","Marta (footballer)"],
+["Which nation won back-to-back Women's World Cups in 2003 and 2007?","Germany — winning the 2007 edition without conceding a single goal",13,"de","Germany women's national football team"],
+["How did the USA win the famous 1999 Women's World Cup Final?","Penalty shootout vs China at the Rose Bowl — Brandi Chastain scored the winning kick",13,"us","Brandi Chastain"],
+["Who is Germany's record Women's World Cup goalscorer?","Birgit Prinz (14 — second all-time behind Marta)",13,"de","Birgit Prinz"],
+// ===== WOMEN'S EURO =====
+["Which nation has won the most Women's Euros?","Germany (8 titles)",14,"de","Germany women's national football team"],
+["Who won Women's Euro 2022?","England — their first major title, beating Germany 2–1 at Wembley",14,"gb-eng","England women's national football team"],
+["Who scored England's extra-time winner in the Women's Euro 2022 final?","Chloe Kelly",14,"gb-eng","Chloe Kelly"],
+["Who won the Golden Boot and Player of the Tournament at Women's Euro 2022?","Beth Mead (6 goals)",14,"gb-eng","Beth Mead"],
+["Which manager won Women's Euros with two different nations?","Sarina Wiegman — Netherlands 2017, England 2022",14,"nl","Sarina Wiegman"],
+["Who won Women's Euro 2017?","Netherlands, as hosts — Vivianne Miedema scored twice in the final",14,"nl","Vivianne Miedema"],
+// ===== WOMEN'S CLUB FOOTBALL =====
+["Which club has won the most Women's Champions League titles?","Lyon (8)",15,"fr","Olympique Lyonnais Féminin"],
+["Who is the Women's Champions League all-time top scorer?","Ada Hegerberg (Lyon)",15,"no","Ada Hegerberg"],
+["Who won the first women's Ballon d'Or in 2018?","Ada Hegerberg",15,"no","Ada Hegerberg"],
+["Which was the first Spanish club to win the Women's Champions League?","Barcelona — 4–0 over Chelsea in 2021",15,"es","FC Barcelona Femení"],
+["Who won the 2024 Women's Champions League Final?","Barcelona beat Lyon 2–0 — Bonmatí and Putellas scored",15,"es","FC Barcelona Femení"],
+["Which club won the first UEFA women's club competition (the 2002 UEFA Women's Cup)?","1. FFC Frankfurt",15,"de","1. FFC Frankfurt"],
+["Which club has dominated the Women's Super League?","Chelsea — the most WSL titles, including six straight from 2020 to 2025",15,"gb-eng","Chelsea F.C. Women","Updated: Chelsea made it six in a row in 2024–25."],
+["Which striker won multiple WSL Golden Boots and is Australia's all-time top scorer, men or women?","Sam Kerr (Chelsea)",15,"au","Sam Kerr"],
+// ===== WOMEN'S LEGENDS & RECORDS =====
+["Who holds the record for most international goals in football history — men's or women's?","Christine Sinclair (Canada, 190)",16,"ca","Christine Sinclair"],
+["Who has the most international caps in football history?","Kristine Lilly (USA, 354)",16,"us","Kristine Lilly"],
+["Who won the women's Ballon d'Or in 2021 and 2022?","Alexia Putellas",16,"es","Alexia Putellas"],
+["Who won the women's Ballon d'Or in 2023 and 2024?","Aitana Bonmatí",16,"es","Aitana Bonmatí"],
+["Who has won the most FIFA World Player of the Year awards in women's football?","Marta (6)",16,"br","Marta (footballer)"],
+["Which US icon won two World Cups and two Olympic golds and became women's football's first global star?","Mia Hamm",16,"us","Mia Hamm"],
+["Which nation has won the most Olympic golds in women's football?","USA (5 — most recently Paris 2024)",16,"us","United States women's national soccer team"],
+["Which nation has won the most Copa América Femenina titles?","Brazil (8)",16,"br","Brazil women's national football team"],
+["Which nation has dominated the Women's Africa Cup of Nations?","Nigeria — winners of most editions",16,"ng","Nigeria women's national football team"],
+["Which nation has won the most Women's Asian Cups?","China",16,"cn","China women's national football team"],
+// ===== WORLD CUP (expansion) =====
+["What was the 'Maracanazo'?","Uruguay's shock 2–1 win over Brazil in the deciding match of the 1950 World Cup, in front of ~200,000 at the Maracanã — Ghiggia scored the winner",0,"uy","Maracanazo"],
+["Who found the stolen World Cup trophy before the 1966 tournament?","A dog named Pickles, in a London garden",0,"gb-eng","Pickles (dog)"],
+["After whom was the original World Cup trophy named?","Jules Rimet, the FIFA president who created the World Cup",0,"fr","Jules Rimet"],
+["What was the 'Battle of Santiago'?","A notoriously violent Chile–Italy match at the 1962 World Cup, with sendings-off and repeated police interventions",0,"cl","1962 FIFA World Cup"],
+["Which country won the 1938 World Cup, retaining its title?","Italy — the first nation to win back-to-back World Cups (1934, 1938)",0,"it","Italy national football team"],
+["Why is India said to have withdrawn from the 1950 World Cup?","Popular legend says they weren't allowed to play barefoot — in reality, cost and federation politics were bigger factors",0,"in","India national football team"],
+["Which was the first World Cup shown on television?","1954, in Switzerland",0,"ch","1954 FIFA World Cup"],
+["What innovations did the 1970 World Cup introduce?","Substitutes and yellow/red cards — it was also the first World Cup broadcast in colour",0,"mx","1970 FIFA World Cup"],
+["Who received the first red card in World Cup history?","Carlos Caszely of Chile, in 1974",0,"cl","Carlos Caszely"],
+["What is Gordon Banks famous for at the 1970 World Cup?","'The save of the century' — clawing out Pelé's downward header",0,"gb-eng","Gordon Banks"],
+["Which match is called the 'Game of the Century'?","Italy 4–3 West Germany, the 1970 semi-final — five goals in extra time",0,"it","1970 FIFA World Cup"],
+["Who starred for Brazil in 1962 after Pelé was injured?","Garrincha — he inspired Brazil to retain the title",0,"br","Garrincha"],
+["What was the 'Disgrace of Gijón'?","The 1982 West Germany–Austria match whose 1–0 result conveniently sent both through — final group games have kicked off simultaneously ever since",0,"de","Disgrace of Gijón"],
+["What incident marred the 1982 semi-final between West Germany and France?","Keeper Harald Schumacher's brutal collision with Patrick Battiston, who was knocked unconscious — no foul was given",0,"de","Harald Schumacher"],
+["What was the 'Battle of Berne'?","A violent 1954 quarter-final between Hungary and Brazil, with three red cards and a dressing-room brawl",0,"hu","Battle of Berne"],
+["What is the highest-scoring World Cup match?","Austria 7–5 Switzerland (1954 quarter-final)",0,"at","1954 FIFA World Cup"],
+["Which was the first World Cup mascot?","World Cup Willie, a lion, for England 1966",0,"gb-eng","World Cup Willie"],
+["Which country was the first to host two World Cups?","Mexico (1970 and 1986) — it stepped in for 1986 after Colombia withdrew",0,"mx","1986 FIFA World Cup"],
+["Who beat holders Argentina in the opening match of Italia 90?","Cameroon — despite finishing with nine men",0,"cm","Cameroon national football team"],
+["Who is the oldest goalscorer in World Cup history?","Roger Milla — aged 42 for Cameroon in 1994, famous for his corner-flag dance",0,"cm","Roger Milla"],
+["Who won the Golden Boot at Italia 90?","Salvatore 'Totò' Schillaci — a shock star with 6 goals",0,"it","Salvatore Schillaci"],
+["Whose tears at Italia 90 became an iconic image?","Paul Gascoigne's, after a semi-final booking that would have ruled him out of the final",0,"gb-eng","Paul Gascoigne"],
+["Why was Maradona sent home from the 1994 World Cup?","He failed a drug test (ephedrine) after two games",0,"ar","Diego Maradona"],
+["What was Bebeto's famous 1994 celebration?","The baby-cradle rock, celebrating his newborn son",0,"br","Bebeto"],
+["Who scored the first golden goal in World Cup history?","Laurent Blanc — France vs Paraguay, 1998; he also kissed keeper Barthez's head before every match",0,"fr","Laurent Blanc"],
+["What happened to Ronaldo before the 1998 World Cup Final?","He suffered a convulsive fit hours before kick-off, played anyway, and Brazil lost 3–0 to France",0,"br","Ronaldo (Brazilian footballer)"],
+["Who scored twice with headers in the 1998 World Cup Final?","Zinedine Zidane, in France's 3–0 win over Brazil",0,"fr","Zinedine Zidane"],
+["Why was David Beckham vilified after France 98?","Sent off against Argentina for kicking Diego Simeone — England went out on penalties",0,"gb-eng","David Beckham"],
+["Which was the first co-hosted World Cup?","2002, South Korea & Japan — also the first held in Asia",0,"kr","2002 FIFA World Cup"],
+["Who scored when Senegal shocked holders France in the 2002 opener?","Papa Bouba Diop",0,"sn","Papa Bouba Diop"],
+["Which unfancied nation finished third at the 2002 World Cup?","Turkey",0,"tr","Turkey national football team"],
+["What did Zidane do in the 2006 World Cup Final?","Headbutted Marco Materazzi in extra time and was sent off in his final ever match — Italy won on penalties",0,"fr","Zinedine Zidane"],
+["What was the 'Battle of Nuremberg'?","Portugal vs Netherlands, 2006 — a record 16 yellow cards and 4 reds",0,"pt","2006 FIFA World Cup"],
+["Which country hosted Africa's first World Cup?","South Africa (2010) — the vuvuzela became its soundtrack",0,"za","2010 FIFA World Cup"],
+["Who was Paul the Octopus?","A German aquarium octopus that correctly 'predicted' eight straight results at the 2010 World Cup",0,"de","Paul the Octopus"],
+["What did Luis Suárez do to Giorgio Chiellini in 2014?","Bit him — his third biting incident, earning a four-month ban",0,"uy","Luis Suárez"],
+["Which was the first World Cup to use VAR?","Russia 2018",0,"ru","2018 FIFA World Cup"],
+["Which is the smallest nation ever to qualify for a World Cup?","Curaçao (2026, population ~158,000) — before them Iceland (2018, ~350,000), famous for the 'thunderclap'",0,"cw","Curaçao national football team","Updated 2026: Curaçao took Iceland's record as the smallest World Cup nation by population and area."],
+["What made the 2022 World Cup unique?","First in the Middle East (Qatar) and first played in November–December because of summer heat",0,"qa","2022 FIFA World Cup"],
+["What shock result opened Argentina's 2022 campaign?","A 2–1 defeat to Saudi Arabia — Argentina then won the whole tournament",0,"sa","Saudi Arabia national football team"],
+["Which host nation lost all three group games in 2022?","Qatar — the first host eliminated with zero points",0,"qa","Qatar national football team"],
+["What's new about the 2026 World Cup?","Co-hosted by USA, Canada and Mexico, and expanded to 48 teams",0,"us","2026 FIFA World Cup"],
+["Who was the first player to appear at five World Cups?","Mexican keeper Antonio Carbajal (1950–1966)",0,"mx","Antonio Carbajal"],
+["Who held the record for most World Cup matches before Messi?","Lothar Matthäus (25)",0,"de","Lothar Matthäus"],
+["What is the record score in a World Cup qualifier?","Australia 31–0 American Samoa (2001) — Archie Thompson scored 13",0,"au","Archie Thompson"],
+["What is the fastest goal in international football?","Christian Benteke — 8.1 seconds for Belgium vs Gibraltar (2016), edging Davide Gualtieri's famous 8.3s for San Marino vs England (1993)",0,"be","Christian Benteke","Corrected: Gualtieri's 8.3s, the original answer, was beaten by Benteke in 2016."],
+["What was 'The Other Final' in 2002?","Bhutan vs Montserrat — the world's two lowest-ranked teams played on World Cup final day; Bhutan won 4–0",0,"bt","The Other Final"],
+["When was the first World Cup penalty shootout?","The 1982 semi-final, West Germany vs France; the first final on penalties was 1994",0,"de","1982 FIFA World Cup"],
+["Who captained England to their only World Cup?","Bobby Moore — Pelé called him the greatest defender he ever faced",0,"gb-eng","Bobby Moore"],
+["Which brothers faced each other at the 2010 World Cup?","Jérôme (Germany) and Kevin-Prince Boateng (Ghana) — a World Cup first",0,"de","Kevin-Prince Boateng"],
+["Who is the youngest player to appear at a World Cup?","Norman Whiteside (17 years, 41 days — Northern Ireland, 1982)",0,"gb-nir","Norman Whiteside"],
+["Which goalkeeper captained a World Cup winner in 2018?","Hugo Lloris (France)",0,"fr","Hugo Lloris"],
+["Where does the term 'group of death' come from?","Coined at Mexico 1970 for a brutal group — now standard World Cup vocabulary",0,"mx","Group of death"],
+// ===== CHAMPIONS LEAGUE (expansion) =====
+["Who scored in five consecutive European Cup finals?","Alfredo Di Stéfano (1956–60)",1,"es","Alfredo Di Stéfano"],
+["Which manager defied the FA to enter the European Cup?","Matt Busby, taking Manchester United in from 1956 — Chelsea had been talked out of it the year before",1,"gb-sct","Matt Busby"],
+["Which club won the 1970 European Cup, the first Dutch winner?","Feyenoord",1,"nl","Feyenoord"],
+["Which unfashionable English club won the 1982 European Cup?","Aston Villa — Peter Withe's goal beat Bayern",1,"gb-eng","Aston Villa F.C."],
+["What is Rabah Madjer famous for?","His backheel equaliser in the 1987 final as Porto came from behind to beat Bayern",1,"dz","Rabah Madjer"],
+["What was 'La Décima'?","Real Madrid's long-awaited 10th European Cup, won in 2014 after a 12-year wait",1,"es","Real Madrid CF"],
+["What is the record aggregate win in a Champions League knockout tie?","Bayern Munich 12–1 vs Sporting CP (2009 last 16)",1,"de","FC Bayern Munich"],
+["Which was the first final between clubs from the same city?","Real Madrid vs Atlético Madrid, 2014 — repeated in 2016",1,"es","Real Madrid CF"],
+["Which minnows won at the Bernabéu in the 2021–22 group stage?","Sheriff Tiraspol of Moldova — one of the competition's great shocks",1,"md","FC Sheriff Tiraspol"],
+["Who is the youngest player ever in the Champions League?","Youssoufa Moukoko (16 years, 18 days, for Dortmund in 2020)",1,"de","Youssoufa Moukoko"],
+["Who scored the first own goal in a men's World Cup final?","Mario Mandžukić (2018, for Croatia vs France) — a year after his stunning volley in the 2017 Champions League final",0,"hr","Mario Mandžukić","Corrected: the original wrongly placed this in a Champions League final — his famous own goal opened the 2018 WORLD CUP final."],
+["What is the Champions League anthem based on?","Handel's 'Zadok the Priest', arranged by Tony Britten in 1992",1,"eu","UEFA Champions League Anthem"],
+["Which club was the first to win the continental treble twice?","Barcelona (2009 and 2015); Bayern also did it twice (2013, 2020)",1,"es","FC Barcelona"],
+["What was Luis García's 'ghost goal'?","His disputed 2005 semi-final winner for Liverpool vs Chelsea — Mourinho never accepted it crossed the line",1,"es","Liverpool F.C."],
+["Which side overturned AC Milan 4–0 in 2004?","Deportivo La Coruña — winning the second leg 4–0, an early great 'remontada'",1,"es","Deportivo de La Coruña"],
+["Why did Mourinho sprint down the Old Trafford touchline in 2004?","Celebrating Costinha's last-minute Porto goal that knocked out Manchester United — the moment that announced him",1,"pt","José Mourinho"],
+["Where was the 2005 'Miracle of Istanbul' played?","The Atatürk Olympic Stadium",1,"tr","Atatürk Olympic Stadium"],
+["Against whom did Messi score four goals in a 2010 tie?","Arsenal — he later scored five in one match vs Bayer Leverkusen (2012), a competition record",1,"ar","Lionel Messi"],
+["What is the record for goals in a single Champions League season?","17, by Cristiano Ronaldo in 2013–14",1,"pt","Cristiano Ronaldo"],
+["Who was the first player to reach 100 Champions League goals?","Cristiano Ronaldo (2017)",1,"pt","Cristiano Ronaldo"],
+["How was the 2019–20 Champions League completed during the pandemic?","A single-leg 'Final Eight' behind closed doors in Lisbon",1,"pt","2019–20 UEFA Champions League"],
+["Which stadium has hosted the most European Cup finals?","Wembley (8, including 2024)",1,"gb-eng","Wembley Stadium"],
+["Which clubs have won the continental treble?","Celtic, Ajax, PSV, Man United, Barcelona (×2), Inter, Bayern (×2), Man City and PSG (2025)",1,"eu","Treble (association football)","Updated: PSG joined the list with their 2025 treble."],
+["Which were the all-English Champions League finals?","2008 (Man Utd–Chelsea), 2019 (Liverpool–Spurs) and 2021 (Chelsea–City)",1,"gb-eng","UEFA Champions League"],
+["What is the European Cup trophy's nickname?","'Old Big Ears' — after its oversized handles",1,"eu","European Champion Clubs' Cup"],
+["Which outsiders reached the 2004 final under Didier Deschamps?","Monaco — knocking out Real Madrid and Chelsea on the way",1,"fr","AS Monaco FC"],
+// ===== EUROS (expansion) =====
+["Which nation has the most Euro titles?","Spain (4, after 2024) — Germany have 3",2,"es","Spain national football team"],
+["Who scored Spain's winner in the Euro 2024 final?","Mikel Oyarzabal — 2–1 vs England in Berlin",2,"es","Mikel Oyarzabal"],
+["Which teenager lit up Euro 2024?","Lamine Yamal — the youngest player and scorer in Euro history, with a stunner against France aged 16",2,"es","Lamine Yamal"],
+["Who was Player of the Tournament at Euro 2024?","Rodri — months before winning the Ballon d'Or",2,"es","Rodri"],
+["Which manager lost consecutive Euro finals with England?","Gareth Southgate (2021 and 2024)",2,"gb-eng","Gareth Southgate"],
+["Who won Euro 2020 (played in 2021)?","Italy — beating England on penalties at Wembley; Donnarumma was Player of the Tournament",2,"it","Gianluigi Donnarumma"],
+["What was unusual about Euro 2020's format?","Postponed a year by the pandemic and played across 11 host cities",2,"eu","UEFA Euro 2020"],
+["What record does Michel Platini hold at the Euros?","9 goals in a single tournament (1984), which he won for host nation France",2,"fr","Michel Platini"],
+["How was the Euro 1968 semi-final between Italy and the USSR decided?","A coin toss — Italy called correctly and went on to win the trophy after a replayed final",2,"it","UEFA Euro 1968"],
+["What was the 'silver goal' that sent Greece to the Euro 2004 final?","Traianos Dellas' header vs the Czech Republic — the only silver goal in a major tournament",2,"gr","Traianos Dellas"],
+["Which giant-killing marked Euro 2016's last 16?","Iceland knocking out England 2–1",2,"is","Iceland national football team"],
+["Which nation reached the Euro 2016 semi-finals on debut?","Wales, led by Gareth Bale",2,"gb-wls","Wales national football team"],
+["Who holds the records for most Euro goals and tournaments?","Cristiano Ronaldo — 14 goals across a record six Euros (2004–2024)",2,"pt","Cristiano Ronaldo"],
+["What song became the anthem of Euro 96?","'Three Lions' (Football's Coming Home) by Baddiel, Skinner & The Lightning Seeds",2,"gb-eng","Three Lions (song)"],
+["Which countries will host Euro 2028?","The UK and Ireland",2,"gb-eng","UEFA Euro 2028"],
+["Which nation won the Euros in 1964 and then not again until 2008?","Spain — a 44-year gap",2,"es","Spain national football team"],
+["Who scored the extra-time winner in the very first Euro final (1960)?","Viktor Ponedelnik, for the Soviet Union vs Yugoslavia",2,"ru","Viktor Ponedelnik"],
+// ===== COPA AMÉRICA (expansion) =====
+["What is the oldest international continental tournament?","Copa América — first played in 1916",3,"uy","Copa América"],
+["How many Copa América titles does Uruguay have?","15 — second only to Argentina's 16",3,"uy","Uruguay national football team"],
+["How many Copa América titles does Brazil have?","Nine",3,"br","Brazil national football team"],
+["Did Pelé ever win the Copa América?","No — his best was 1959, when he was top scorer and best player but Argentina won",3,"br","Pelé"],
+["Who are the all-time top scorers in Copa América history?","Norberto Méndez and Zizinho (17 each)",3,"br","Zizinho"],
+["Which non-South American teams were invited to Copa América 2019?","Japan and Qatar",3,"jp","2019 Copa América"],
+["What was Messi's first major title with Argentina's senior side?","Copa América 2021 — ending the nation's 28-year trophy drought",3,"ar","Lionel Messi"],
+["Which country won Copa América 2001 at home without conceding?","Colombia — their only Copa title",3,"co","Colombia national football team"],
+["What delayed the 2024 Copa América final in Miami?","Crowd chaos and gate-crashing at Hard Rock Stadium — kick-off was pushed back over an hour",3,"us","2024 Copa América"],
+["Which two nations have contested the most Copa América finals?","Argentina and Uruguay — the tournament's oldest rivalry",3,"ar","Copa América"],
+// ===== AFCON & ASIAN CUP (expansion) =====
+["Which nation won three straight AFCONs from 2006 to 2010?","Egypt — with Mohamed Aboutrika a talisman",4,"eg","Mohamed Aboutrika"],
+["Who is the all-time top scorer at the Africa Cup of Nations?","Samuel Eto'o (18)",4,"cm","Samuel Eto'o"],
+["How many AFCON titles does Cameroon have?","Five — second only to Egypt",4,"cm","Cameroon national football team"],
+["Which nation won AFCON 1996 as hosts?","South Africa — shortly after re-admission to world football post-apartheid",4,"za","South Africa national football team"],
+["Who won AFCON as both player and coach with Nigeria?","Stephen Keshi (captain in 1994, coach in 2013)",4,"ng","Stephen Keshi"],
+["Which AFCON heartbreaks has Mohamed Salah suffered?","Egypt lost both the 2017 and 2021 finals with him in the team",4,"eg","Mohamed Salah"],
+["Why was Zambia's 2012 AFCON title so emotional?","Won in Libreville, near the site of the 1993 team plane crash — Stoppila Sunzu scored the decisive penalty",4,"zm","Zambia national football team"],
+["Which nation won three consecutive Asian Cups in the 1960s–70s?","Iran (1968, 1972, 1976)",4,"ir","Iran national football team"],
+["Who was the first footballer to score 100 international goals?","Iran's Ali Daei — later passed by Cristiano Ronaldo",4,"ir","Ali Daei"],
+["Which country won the 2015 Asian Cup after switching confederations?","Australia — as hosts, having joined the AFC in 2006",4,"au","Australia men's national soccer team"],
+["Why did Son Heung-min's 2018 Asian Games gold matter so much?","It earned his squad exemption from South Korea's mandatory military service",4,"kr","Son Heung-min"],
+["Which giants did Japan beat at the 2022 World Cup?","Germany and Spain — topping their group",4,"jp","Japan national football team"],
+["What was North Korea's famous 1966 World Cup moment?","Pak Doo-ik's goal beat Italy 1–0 — one of the greatest upsets ever",4,"kp","Pak Doo-ik"],
+// ===== PREMIER LEAGUE (expansion) =====
+["Whose 'I would love it if we beat them' rant is PL folklore?","Kevin Keegan's, as Newcastle's 12-point lead evaporated to Man United in 1996",5,"gb-eng","Kevin Keegan"],
+["What did Eric Cantona do at Selhurst Park in 1995?","Launched a kung-fu kick at an abusive fan — banned 8 months, then returned with the cryptic 'seagulls follow the trawler' line",5,"fr","Eric Cantona"],
+["Who has won the most Premier League titles as a player?","Ryan Giggs (13, all with Man United)",5,"gb-wls","Ryan Giggs"],
+["Who is the Premier League's all-time top scorer?","Alan Shearer (260)",5,"gb-eng","Alan Shearer"],
+["Who has the most Premier League appearances?","Gareth Barry (653)",5,"gb-eng","Gareth Barry"],
+["Whose overhead kick won the Manchester derby in February 2011?","Wayne Rooney's",5,"gb-eng","Wayne Rooney"],
+["What record did Jamie Vardy set in 2015?","Scoring in 11 consecutive Premier League games",5,"gb-eng","Jamie Vardy"],
+["What were the odds on Leicester winning the 2015–16 title?","5,000–1 — perhaps the greatest upset in team sport",5,"gb-eng","Leicester City F.C."],
+["Which team were the Premier League's 'Centurions'?","Manchester City, 2017–18 — the first 100-point season",5,"gb-eng","Manchester City F.C."],
+["What made Liverpool's 2019–20 title special?","Their first league title in 30 years",5,"gb-eng","Liverpool F.C."],
+["What was the 'Battle of the Buffet'?","The fiery 2004 Man Utd–Arsenal clash that ended Arsenal's 49-game unbeaten run — food was thrown at Ferguson in the tunnel",5,"gb-eng","Arsenal F.C."],
+["Whose halfway-line goal against Wimbledon announced him in 1996?","David Beckham's",5,"gb-eng","David Beckham"],
+["Which club has the most Premier League titles?","Manchester United (13, all under Ferguson)",5,"gb-eng","Manchester United F.C."],
+["Who was the first foreign manager to win the Premier League?","Arsène Wenger (1998, with an Arsenal double)",5,"fr","Arsène Wenger"],
+["Which side conceded a record-low 15 goals in a PL season?","Chelsea 2004–05 — Mourinho's first title",5,"gb-eng","Chelsea F.C."],
+["Who became England's all-time top scorer in 2023?","Harry Kane, passing Wayne Rooney",5,"gb-eng","Harry Kane"],
+["Who won the first Premier League Golden Boot?","Teddy Sheringham (1992–93)",5,"gb-eng","Teddy Sheringham"],
+["How was the Premier League born?","A 1992 breakaway from the Football League, driven by a landmark Sky TV deal",5,"gb-eng","Premier League"],
+["Which unfancied club won the title in 1995?","Blackburn Rovers — bankrolled by Jack Walker, fired by the 'SAS', Shearer and Sutton",5,"gb-eng","Blackburn Rovers F.C."],
+["How did Man City win the 2021–22 title on the final day?","From 2–0 down to beat Aston Villa 3–2 in 20 minutes — Gündoğan scored twice",5,"gb-eng","İlkay Gündoğan"],
+["Which club was the first to win four consecutive PL titles?","Manchester City (2021–2024)",5,"gb-eng","Manchester City F.C."],
+["What is the record Premier League win?","9–0, achieved three times: Man Utd v Ipswich (1995), Leicester v Southampton (2019), Liverpool v Bournemouth (2022)",5,"gb-eng","Premier League"],
+["Which club fielded the PL's first all-foreign starting XI?","Chelsea, in 1999",5,"gb-eng","Chelsea F.C."],
+["How many clubs have won the Premier League?","Seven: Man Utd, Arsenal, Chelsea, Man City, Blackburn, Leicester and Liverpool",5,"gb-eng","Premier League"],
+["Who is the Premier League's top overseas scorer?","Mohamed Salah — he passed Sergio Agüero's 184 in 2025 and keeps extending the record",5,"eg","Mohamed Salah","Updated: the original answered Agüero (184) — Salah overtook him in April 2025."],
+["Which goalkeeper was the first to score a Premier League goal?","Peter Schmeichel — for Aston Villa in 2001",5,"dk","Peter Schmeichel"],
+// ===== LA LIGA (expansion) =====
+["Who founded FC Barcelona?","Swiss businessman Joan Gamper, in 1899",6,"es","Joan Gamper"],
+["Which three clubs have never been relegated from La Liga?","Real Madrid, Barcelona and Athletic Bilbao",6,"es","Athletic Bilbao"],
+["What is Athletic Bilbao's famous player policy?","They field only Basque players — yet have never gone down",6,"es","Athletic Bilbao"],
+["What were the 'Galácticos'?","Florentino Pérez's superstar Real signings — Figo, Zidane, Ronaldo, Beckham",6,"es","Galácticos"],
+["What was Barcelona's 'MSN'?","The Messi–Suárez–Neymar front three that fired the 2015 treble",6,"es","FC Barcelona"],
+["After whom is La Liga's top-scorer trophy named?","Rafael 'Pichichi' Moreno of Athletic Bilbao; the keepers' award honours Ricardo Zamora",6,"es","Pichichi Trophy"],
+["What did the Brazilian Ronaldo do in his single Barcelona season?","47 goals in 1996–97, aged 20 — then a world-record move to Inter",6,"br","Ronaldo (Brazilian footballer)"],
+["Who is Real Madrid's all-time top scorer?","Cristiano Ronaldo (450 goals in nine seasons)",6,"pt","Cristiano Ronaldo"],
+["How many goals did Messi score for Barcelona?","672 — a record for a single club",6,"ar","Lionel Messi"],
+["What is La Masia?","Barcelona's academy — in 2010 all three Ballon d'Or finalists (Messi, Xavi, Iniesta) were graduates",6,"es","La Masia"],
+["Who is Atlético Madrid's long-serving modern manager?","Diego Simeone — in charge since 2011",6,"ar","Diego Simeone"],
+["Which club was voted FIFA's Club of the 20th Century?","Real Madrid",6,"es","Real Madrid CF"],
+["Which club won the first La Liga in 1929?","Barcelona",6,"es","FC Barcelona"],
+// ===== SERIE A (expansion) =====
+["What was Calciopoli?","The 2006 refereeing scandal — Juventus were stripped of two titles and relegated to Serie B",7,"it","Calciopoli"],
+["Which legend stayed with Juventus in Serie B?","Alessandro Del Piero — the club's all-time top scorer; Buffon, Nedvěd and Trezeguet stayed too",7,"it","Alessandro Del Piero"],
+["Who managed AC Milan's legendary late-80s side?","Arrigo Sacchi — with Dutch trio Gullit, Van Basten and Rijkaard, winning back-to-back European Cups",7,"it","Arrigo Sacchi"],
+["What did Maradona win with Napoli?","Their only two Scudetti (1987, 1990) and the 1989 UEFA Cup — the stadium now bears his name",7,"it","Diego Maradona"],
+["What is Juventus' nickname?","'The Old Lady' (La Vecchia Signora)",7,"it","Juventus F.C."],
+["Which is the only Italian club never relegated from Serie A?","Inter Milan",7,"it","Inter Milan"],
+["Which one-club Roma icon won the 2001 Scudetto?","Francesco Totti — 25 seasons and over 300 goals",7,"it","Francesco Totti"],
+["Who jointly holds the single-season Serie A scoring record?","Ciro Immobile (2019–20) and Gonzalo Higuaín (2015–16) — 36 each",7,"it","Ciro Immobile"],
+["What defines Paolo Maldini's career?","25 seasons, all at Milan — five European Cups across three decades",7,"it","Paolo Maldini"],
+["What record did Buffon's 2001 transfer set?","World's most expensive goalkeeper (~€52m, Parma to Juventus) — it stood for 17 years",7,"it","Gianluigi Buffon"],
+["Which provincial club won a miracle Scudetto in 1985?","Hellas Verona",7,"it","Hellas Verona F.C."],
+["Which 'goal twins' fired Sampdoria to their only Scudetto in 1991?","Gianluca Vialli and Roberto Mancini",7,"it","U.C. Sampdoria"],
+["Who won the first round-robin Serie A in 1929–30?","Inter — then playing as Ambrosiana",7,"it","Inter Milan"],
+// ===== BUNDESLIGA & LIGUE 1 (expansion) =====
+["How long was Bayern's record Bundesliga title streak?","11 in a row (2013–2023)",8,"de","FC Bayern Munich"],
+["Who ended that streak — and how?","Bayer Leverkusen in 2023–24, going the whole league season unbeaten under Xabi Alonso — the first Bundesliga 'Invincibles'",8,"de","Bayer 04 Leverkusen"],
+["Why were Leverkusen once nicknamed 'Neverkusen'?","In 2002 they finished runner-up in the league, cup and Champions League within weeks",8,"de","Bayer 04 Leverkusen"],
+["How many Bundesliga goals did Gerd Müller score?","365 — still the record",8,"de","Gerd Müller"],
+["Which club won the 1998 title as a newly promoted side?","Kaiserslautern — a Bundesliga first",8,"de","1. FC Kaiserslautern"],
+["What happened to Hamburg's famous stadium clock?","It counted their unbroken years in the Bundesliga — until their first-ever relegation in 2018",8,"de","Hamburger SV"],
+["What is Germany's '50+1' rule?","Club members must hold voting control, limiting outside investors",8,"de","50+1 rule"],
+["Which French club was the giant of the 1960s–70s?","Saint-Étienne — 10 titles, plus the heartbreaking 1976 European Cup final defeat",8,"fr","AS Saint-Étienne"],
+["Which French club lost two European Cup finals to Real in the 1950s?","Stade de Reims — the team of Kopa and Fontaine",8,"fr","Stade de Reims"],
+["What transformed PSG in 2011?","Qatar Sports Investments' takeover — bankrolling Ibrahimović, Neymar, Mbappé and Messi",8,"fr","Paris Saint-Germain F.C."],
+["Which club won Ligue 1 in 2016–17, breaking PSG's grip?","Monaco — with a teenage Mbappé breaking through",8,"fr","AS Monaco FC"],
+["Which club won seven straight French titles in the 2000s?","Lyon (2002–2008)",8,"fr","Olympique Lyonnais"],
+["Who is the Bundesliga's top foreign scorer?","Robert Lewandowski (312 goals)",8,"pl","Robert Lewandowski"],
+// ===== TRANSFERS (expansion) =====
+["Whose 2000 transfer between arch-rivals scandalised Spain?","Luís Figo — Barcelona to Real Madrid for a world-record €62m",9,"pt","Luís Figo"],
+["Who was Britain's first £1 million player?","Trevor Francis (1979) — he repaid Nottingham Forest with the European Cup-winning goal that year",9,"gb-eng","Trevor Francis"],
+["Which player broke the world transfer record twice in the 1980s?","Diego Maradona — joining Barcelona (1982), then Napoli (1984)",9,"ar","Diego Maradona"],
+["What was the Bosman ruling?","A 1995 EU court decision letting players move free at contract end — it reshaped the transfer market",9,"be","Bosman ruling"],
+["Which summer saw the world record broken twice in weeks?","2009 — Kaká to Real Madrid, then Cristiano Ronaldo for £80m",9,"br","Kaká"],
+["Whose 2013 move to Real Madrid set a world record?","Gareth Bale's (~€100m from Tottenham)",9,"gb-wls","Gareth Bale"],
+["Which 2016 deal made Paul Pogba the world's costliest player?","His €105m return to Manchester United from Juventus",9,"fr","Paul Pogba"],
+["Which two 2023 signings broke the British transfer record?","Chelsea's Enzo Fernández (£106m), then Moisés Caicedo (£115m)",9,"ec","Moisés Caicedo","Since broken: Alexander Isak's £125m move from Newcastle to Liverpool (September 2025) is the current British record."],
+["Why did Messi leave Barcelona in 2021?","La Liga salary-cap rules meant Barça couldn't register his new contract — he joined PSG on a free",9,"ar","Lionel Messi"],
+["Which move kicked off Saudi football's spending boom?","Cristiano Ronaldo to Al-Nassr (December 2022)",9,"sa","Al Nassr FC"],
+["Where did Messi go in 2023?","Inter Miami — winning the Leagues Cup within weeks",9,"us","Inter Miami CF"],
+["Which MLS rule was created to sign Beckham?","The Designated Player ('Beckham') rule, for his 2007 LA Galaxy move",9,"us","David Beckham"],
+["Which US club did Pelé join in 1975?","The New York Cosmos",9,"us","New York Cosmos"],
+["Who is the world's most expensive goalkeeper?","Kepa Arrizabalaga (~£71m, Chelsea, 2018)",9,"es","Kepa Arrizabalaga"],
+["Which 1973 transfer was then the most expensive ever?","Johan Cruyff's move from Ajax to Barcelona",9,"nl","Johan Cruyff"],
+// ===== LEGENDS & RECORDS (expansion) =====
+["What was 'O Milésimo'?","Pelé's 1,000th career goal — a penalty at the Maracanã in 1969",10,"br","Pelé"],
+["Who was the 'Black Panther' of Benfica?","Eusébio — 1965 Ballon d'Or winner and 1966 World Cup Golden Boot (9 goals)",10,"pt","Eusébio"],
+["Why is Garrincha called 'the joy of the people'?","His dazzling, bow-legged dribbling — Brazil reportedly never lost with both him and Pelé on the pitch",10,"br","Garrincha"],
+["What was the 'Match of the Century' in 1953?","Hungary's Magical Magyars beating England 6–3 at Wembley — England's first home defeat to continental opposition",10,"hu","Golden Team"],
+["Which nickname did George Best carry?","'The fifth Beatle' — for his fame and style in the 1960s",10,"gb-nir","George Best"],
+["Which shirt number is synonymous with Cruyff?","14 — along with the 'Cruyff turn' he unveiled at the 1974 World Cup",10,"nl","Johan Cruyff"],
+["Who was the 'White Pelé'?","Zico — the great Flamengo and Brazil No.10",10,"br","Zico"],
+["What was René Higuita's 'scorpion kick'?","His outrageous two-heeled clearance at Wembley in 1995",10,"co","René Higuita"],
+["What was Matt Le Tissier's penalty record?","47 scored from 48 — across a one-club career at Southampton",10,"gb-eng","Matt Le Tissier"],
+["Which goalkeeper scored over 100 career goals?","Brazil's Rogério Ceni, via free kicks and penalties; Paraguay's Chilavert once scored an international hat-trick of penalties",10,"br","Rogério Ceni"],
+["Which nation holds the record men's international unbeaten run?","Italy — 37 matches (2018–2021)",10,"it","Italy national football team"],
+["Who is the oldest player in World Cup history?","Egypt's keeper Essam El-Hadary, aged 45 in 2018",10,"eg","Essam El-Hadary"],
+["Which two countries did Alfredo Di Stéfano play for?","Argentina and Spain",10,"es","Alfredo Di Stéfano"],
+["Who won men's Olympic gold with Argentina in 2008?","Messi's generation, with Agüero and Di María; Neymar's Brazil won their first gold at home in 2016",10,"ar","Argentina national football team"],
+["What was the 2022 'Finalissima'?","Argentina 3–0 Italy at Wembley — Copa América champions vs European champions",10,"ar","Finalissima"],
+["Who won the inaugural UEFA Nations League in 2019?","Portugal, on home soil",10,"pt","UEFA Nations League"],
+["Which countries have the most men's Olympic football golds?","Hungary and Great Britain, three each",10,"hu","Hungary national football team"],
+// ===== MANAGERS (expansion) =====
+["Who was named FIFA Coach of the Century?","Rinus Michels — the father of Total Football",11,"nl","Rinus Michels"],
+["Which manager perfected catenaccio with 'La Grande Inter'?","Helenio Herrera — back-to-back European Cups in 1964 and 1965",11,"it","Helenio Herrera"],
+["Which Liverpool manager built the club's modern identity?","Bill Shankly — famous for calling football 'much more serious' than life and death",11,"gb-sct","Bill Shankly"],
+["Who was the first manager to win three European Cups?","Bob Paisley (Liverpool 1977, 1978, 1981) — later matched by Zidane and passed by Ancelotti",11,"gb-eng","Bob Paisley"],
+["How long did Ferguson manage Manchester United?","26 years (1986–2013), winning 38 trophies",11,"gb-sct","Alex Ferguson"],
+["How did Mourinho become 'The Special One'?","He coined it himself at his first Chelsea press conference in 2004",11,"pt","José Mourinho"],
+["Which influential Argentine coach is nicknamed 'El Loco'?","Marcelo Bielsa — cited as an inspiration by Guardiola and Pochettino",11,"ar","Marcelo Bielsa"],
+["Which Soviet-era coach pioneered data-driven football?","Valeriy Lobanovskyi, at Dynamo Kyiv",11,"ua","Valeriy Lobanovskyi"],
+["Which manager won the Champions League with two German clubs?","Ottmar Hitzfeld (Dortmund 1997, Bayern 2001)",11,"de","Ottmar Hitzfeld"],
+["What unique 'grand slam' has Carlo Ancelotti completed?","League titles in all five major European leagues — Italy, England, France, Germany and Spain",11,"it","Carlo Ancelotti"],
+["Who won the sextuple with Bayern in 2020?","Hansi Flick",11,"de","Hansi Flick"],
+["Which manager has won all three current UEFA club competitions?","José Mourinho — Champions League, UEFA Cup/Europa League, and the first Conference League (Roma, 2022)",11,"pt","José Mourinho"],
+// ===== RIVALRIES (expansion) =====
+["What is the Bayern–Dortmund rivalry called?","Der Klassiker",12,"de","Der Klassiker"],
+["What is France's fiercest rivalry?","Le Classique — PSG vs Marseille",12,"fr","Le Classique"],
+["What is the Ajax–Feyenoord match called?","De Klassieker",12,"nl","De Klassieker"],
+["Which clubs contest the North London derby?","Arsenal and Tottenham",12,"gb-eng","North London derby"],
+["What is the Merseyside derby's nickname?","'The friendly derby' — Liverpool vs Everton, with families often split between the two",12,"gb-eng","Merseyside derby"],
+["What is Belgrade's Red Star–Partizan clash called?","The Eternal Derby",12,"rs","Eternal derby (Belgrade)"],
+["What is Istanbul's Galatasaray–Fenerbahçe rivalry called?","The Intercontinental Derby — the clubs sit on different continents",12,"tr","The Intercontinental Derby"],
+["What is the Juventus–Inter fixture called?","The Derby d'Italia",12,"it","Derby d'Italia"],
+["What is Lisbon's great derby?","Benfica vs Sporting CP",12,"pt","SL Benfica"],
+["What is Athens' 'Derby of the Eternal Enemies'?","Olympiacos vs Panathinaikos",12,"gr","Olympiacos F.C."],
+// ===== BALLON D'OR & AWARDS =====
+["Who created the Ballon d'Or?","France Football magazine in 1956, at the initiative of Gabriel Hanot",17,"fr","Ballon d'Or"],
+["Who was eligible for the early Ballon d'Or?","Only European players until 1995; it went fully global in 2007",17,"fr","Ballon d'Or"],
+["What was the FIFA Ballon d'Or?","The 2010–2015 merger of the Ballon d'Or with FIFA's World Player award",17,"fr","FIFA Ballon d'Or"],
+["How many Ballons d'Or has Cristiano Ronaldo won?","Five (2008, 2013, 2014, 2016, 2017)",17,"pt","Cristiano Ronaldo"],
+["Who won three consecutive Ballons d'Or in the 1980s?","Michel Platini (1983–85)",17,"fr","Michel Platini"],
+["Who are the youngest and oldest Ballon d'Or winners?","Ronaldo of Brazil (21, in 1997) and Stanley Matthews (41, in 1956)",17,"br","Ronaldo (Brazilian footballer)"],
+["Who was the last English Ballon d'Or winner?","Michael Owen (2001)",17,"gb-eng","Michael Owen"],
+["Which defender won the 2006 Ballon d'Or?","Fabio Cannavaro, after captaining Italy to the World Cup — only Beckenbauer, Sammer and he have won it as defenders",17,"it","Fabio Cannavaro"],
+["Who won the last Ballon d'Or before the Messi–Ronaldo duopoly?","Kaká (2007) — Messi or Ronaldo then won every award from 2008 to 2017",17,"br","Kaká"],
+["What happened to the 2020 Ballon d'Or?","Cancelled due to COVID — many felt Lewandowski was denied a certain win",17,"pl","Robert Lewandowski"],
+["Why was the 2024 Ballon d'Or controversial?","Rodri won and Real Madrid boycotted the ceremony, having expected Vinícius Júnior to take it",17,"es","Rodri"],
+["Who won the first FIFA World Player of the Year (1991)?","Lothar Matthäus",17,"de","Lothar Matthäus"],
+["What is the Puskás Award?","FIFA's goal-of-the-year prize — Cristiano Ronaldo won the first in 2009",17,"hu","FIFA Puskás Award"],
+["What are the Yashin and Kopa Trophies?","France Football's awards for best goalkeeper (first: Alisson, 2019) and best under-21 (first: Mbappé, 2018)",17,"fr","Ballon d'Or"],
+["Which award crowns Europe's best young player each year?","The Golden Boy (Tuttosport) — past winners include Messi, Agüero and Haaland",17,"it","Golden Boy (award)"],
+["Who has won the most European Golden Shoes?","Lionel Messi (6)",17,"ar","Lionel Messi"],
+["Which goalkeeper won a World Cup Golden Ball?","Oliver Kahn (2002) — the only keeper to do so",17,"de","Oliver Kahn"],
+["Did George Best win the Ballon d'Or?","Yes — in 1968, after Man United's European Cup triumph",17,"gb-nir","George Best"],
+["Which footballer first won the Laureus World Sportsman award?","Lionel Messi (2020, shared with Lewis Hamilton)",17,"ar","Lionel Messi"],
+["Who won The Best FIFA Men's Player when it launched in 2016?","Cristiano Ronaldo",17,"pt","The Best FIFA Men's Player"],
+["Which Ukrainian striker won the 2004 Ballon d'Or?","Andriy Shevchenko, after Milan's Scudetto",17,"ua","Andriy Shevchenko"],
+["Who won the 2005 Ballon d'Or at his joyful peak?","Ronaldinho — he also took FIFA World Player of the Year in 2004 and 2005",17,"br","Ronaldinho"],
+// ===== STORIES & TRAGEDIES =====
+["What was the Munich air disaster?","The 1958 crash that killed 23 people, including eight of Man United's 'Busby Babes'; Busby survived and rebuilt the team to win the 1968 European Cup",18,"gb-eng","Munich air disaster"],
+["What happened at Superga in 1949?","A plane crash killed the entire Grande Torino side — winners of the previous five Serie A titles and the core of Italy's national team",18,"it","Superga air disaster"],
+["What happened to Chapecoense in 2016?","The Brazilian club's plane crashed en route to the Copa Sudamericana final; opponents Atlético Nacional asked for the title to be awarded to Chapecoense",18,"br","Chapecoense"],
+["What tragedy struck Zambian football in 1993?","A plane carrying the national team crashed off Gabon with no survivors — Zambia's 2012 AFCON win nearby became a tribute",18,"zm","Zambia national football team"],
+["What was the Hillsborough disaster?","A fatal 1989 crush at an FA Cup semi-final that claimed 97 Liverpool supporters' lives; the Taylor Report then mandated all-seater stadiums",18,"gb-eng","Hillsborough disaster"],
+["What happened at Heysel in 1985?","39 fans died before the European Cup final between Liverpool and Juventus; English clubs were banned from Europe for five years",18,"be","Heysel Stadium disaster"],
+["What is the deadliest stadium disaster in football history?","The 1964 Estadio Nacional disaster in Lima, Peru — over 300 died",18,"pe","Estadio Nacional disaster"],
+["What happened to Andrés Escobar after the 1994 World Cup?","The Colombian defender was murdered days after his own goal against the USA",18,"co","Andrés Escobar"],
+["Which player died on the pitch at the 2003 Confederations Cup?","Cameroon's Marc-Vivien Foé; Sevilla's Antonio Puerta died in 2007 after collapsing in a match",18,"cm","Marc-Vivien Foé"],
+["What happened to Christian Eriksen at Euro 2020?","He suffered cardiac arrest on the pitch, was resuscitated, and returned to play at the 2022 World Cup with an implanted defibrillator",18,"dk","Christian Eriksen"],
+["Which footballer survived a cardiac arrest at White Hart Lane in 2012?","Bolton's Fabrice Muamba — his heart stopped for 78 minutes",18,"gb-eng","Fabrice Muamba"],
+["What happened to Emiliano Sala in 2019?","The striker died in a plane crash over the Channel days after signing for Cardiff City",18,"ar","Emiliano Sala"],
+["When did Maradona and Pelé pass away?","Maradona in November 2020 — Argentina declared three days of mourning; Pelé in December 2022",18,"ar","Diego Maradona"],
+["How did Didier Drogba intervene in Ivory Coast's civil war?","After sealing 2006 World Cup qualification he pleaded on TV for peace, helping spark a ceasefire",18,"ci","Didier Drogba"],
+["What happened to Togo's team at AFCON 2010?","Their bus was attacked by gunmen in Angola; the team withdrew from the tournament",18,"tg","Togo national football team"],
+["What is the 'curse of Béla Guttmann'?","Leaving Benfica in 1962, the coach reportedly declared they wouldn't win a European trophy for 100 years — they've lost every European final since",18,"pt","Béla Guttmann"],
+["What was 'Corinthians Democracy'?","A player-led democratic movement at Corinthians during Brazil's dictatorship era, championed by Sócrates",18,"br","Sócrates"],
+["Which superstar was kidnapped in 1963 — and released unharmed?","Alfredo Di Stéfano, taken from his Caracas hotel during a Real Madrid tour",18,"es","Alfredo Di Stéfano"],
+["What is the strangest scoreline in football history?","AS Adema 149–0 SO l'Emyrne (Madagascar, 2002) — SOE scored 149 own goals in protest at refereeing",18,"mg","AS Adema 149–0 SO l'Emyrne"],
+["What was the 'Football War'?","A brief 1969 war between El Salvador and Honduras, inflamed by World Cup qualifiers between them",18,"sv","Football War"],
+["What role did football play in the 1914 Christmas truce?","British and German soldiers famously played impromptu matches in no-man's land",18,"gb-eng","Christmas truce"],
+["What was the 1942 'Death Match'?","FC Start — mostly Dynamo Kyiv players — beat a German military team in occupied Kyiv despite warnings; several players were later killed",18,"ua","FC Start"],
+["What happened to River Plate in 2011?","Relegation for the first time in their history — they were back and won the Copa Libertadores by 2015",18,"ar","Club Atlético River Plate"],
+["What happened to Rangers in 2012?","Financial liquidation sent the club to Scotland's fourth tier; they climbed back and won the title in 2021",18,"gb-sct","Rangers F.C."],
+["What was the Port Said tragedy?","A 2012 stadium riot in Egypt in which over 70 Al Ahly supporters died — league football was suspended for years",18,"eg","Port Said Stadium riot"],
+["Who was Matthias Sindelar?","Austria's 1930s 'Mozart of football', who refused to play for a unified German-Austrian team after the Anschluss and died mysteriously in 1939",18,"at","Matthias Sindelar"],
+["What is Bert Trautmann's incredible story?","A German ex-POW who became Man City's keeper and played the 1956 FA Cup final with a broken neck — and won it",18,"de","Bert Trautmann"],
+["How did the 1956 revolution change Puskás' career?","He fled Hungary, was banned for two years, then reinvented himself at Real Madrid — winning three European Cups",18,"hu","Ferenc Puskás"],
+["What did keeper Jimmy Glass do in 1999?","On loan at Carlisle, he scored a 95th-minute goal in the final game that kept the club in the Football League",18,"gb-eng","Jimmy Glass"],
+["What was the 'Crazy Gang's' great upset?","Wimbledon beating Liverpool in the 1988 FA Cup final",18,"gb-eng","Wimbledon F.C."],
+["Which club rose from Serie D to Serie A after bankruptcy?","Parma — refounded in 2015, back in Serie A by 2018 via three straight promotions",18,"it","Parma Calcio 1913"],
+["Which Ballon d'Or winner became a head of state?","George Weah — elected President of Liberia in 2017",18,"lr","George Weah"],
+// ===== STADIUMS & ORIGINS =====
+["What is the record football attendance?","~200,000 at the Maracanã for the 1950 World Cup decider",19,"br","Maracanã Stadium"],
+["What is Europe's largest club stadium?","Camp Nou, Barcelona (~99,000)",19,"es","Camp Nou"],
+["Why is Wembley called the 'Home of Football'?","England's national stadium since 1923 — its twin towers gave way to the famous arch in 2007",19,"gb-eng","Wembley Stadium"],
+["Which stadium 'doesn't tremble — it beats'?","La Bombonera, Boca Juniors' famously vibrating home",19,"ar","La Bombonera"],
+["What anthem is sung at Anfield?","'You'll Never Walk Alone' — adopted from Gerry and the Pacemakers in the 1960s",19,"gb-eng","Anfield"],
+["What is the 'Yellow Wall'?","Dortmund's Südtribüne — Europe's largest standing terrace, holding ~25,000",19,"de","Westfalenstadion"],
+["Which two clubs share the San Siro?","AC Milan and Inter — officially the Stadio Giuseppe Meazza",19,"it","San Siro"],
+["After whom is Real Madrid's stadium named?","Santiago Bernabéu, the president who built the club's golden era",19,"es","Santiago Bernabéu Stadium"],
+["Who nicknamed Old Trafford the 'Theatre of Dreams'?","Bobby Charlton",19,"gb-eng","Old Trafford"],
+["Which stadium has hosted two World Cup finals?","The Estadio Azteca (1970 and 1986) — it hosted the 2026 opening match, but the 2026 final went to MetLife Stadium, New Jersey",19,"mx","Estadio Azteca","Corrected: the original said Azteca would host a record third final — it staged the 2026 opener instead."],
+["When and where was FIFA founded?","Paris, 1904 — now headquartered in Zurich",19,"ch","FIFA"],
+["When were football's rules first codified?","1863, with the founding of the English FA",19,"gb-eng","The Football Association"],
+["What is the world's oldest football club?","Sheffield FC, founded 1857",19,"gb-eng","Sheffield F.C."],
+["What is the world's oldest football competition?","The FA Cup, first played in 1871–72",19,"gb-eng","FA Cup"],
+["What was the first international football match?","Scotland 0–0 England, Glasgow, 1872",19,"gb-sct","Scotland national football team"],
+["What is the world's largest stadium used for football?","Rungrado 1st of May Stadium in Pyongyang (~114,000)",19,"kp","Rungrado 1st of May Stadium"],
+["Why did FIFA once try to ban matches in La Paz?","Altitude — Bolivia's Estadio Hernando Siles sits at ~3,600m; Maradona campaigned against the ban",19,"bo","Estadio Hernando Siles"],
+["What are 'ultras'?","Highly organised fan groups born in 1960s Italy, known for tifo choreography",19,"it","Ultras"],
+// ===== WOMEN'S EXPANSION =====
+["What record did the 1999 Women's World Cup Final set?","90,185 at the Rose Bowl — then the largest crowd ever for a women's sporting event",13,"us","1999 FIFA Women's World Cup"],
+["What is the biggest win in Women's World Cup history?","USA 13–0 Thailand (2019) — Alex Morgan scored five",13,"us","Alex Morgan"],
+["Who starred for China at the 1999 tournament?","Sun Wen — joint FIFA Female Player of the Century with Michelle Akers",13,"cn","Sun Wen"],
+["Which nation won the 1995 Women's World Cup?","Norway",13,"no","Norway women's national football team"],
+["Who played in a record seven Women's World Cups?","Brazil's Formiga (1995–2019)",13,"br","Formiga (footballer)"],
+["How did the 2023 Women's World Cup break new ground?","The first with 32 teams, drawing nearly two million spectators",13,"au","2023 FIFA Women's World Cup"],
+["What overshadowed Spain's 2023 World Cup celebration?","Federation president Luis Rubiales kissing Jenni Hermoso without consent at the ceremony — he was forced out",13,"es","Jennifer Hermoso"],
+["Which star boycotted the 2019 World Cup in protest?","Ada Hegerberg — the reigning Ballon d'Or winner sat out over the treatment of women's football in Norway",13,"no","Ada Hegerberg"],
+["Which country hosts the 2027 Women's World Cup?","Brazil — the first in South America",13,"br","2027 FIFA Women's World Cup"],
+["What attendance record did the Women's Euro 2022 final set?","87,192 at Wembley — the biggest crowd for any Euro final, men's or women's",14,"gb-eng","UEFA Women's Euro 2022"],
+["Who won the first Women's Euro in 1984?","Sweden, beating England on penalties",14,"se","Sweden women's national football team"],
+["Whose backheel goal lit up Euro 2022?","Alessia Russo's, in England's semi-final rout of Sweden",14,"gb-eng","Alessia Russo"],
+["Which nation hosts Women's Euro 2025?","Switzerland",14,"ch","UEFA Women's Euro 2025"],
+["Which Scandinavian side won Women's Euros in 1987 and 1993?","Norway",14,"no","Norway women's national football team"],
+["Who won the first rebranded Women's Champions League in 2010?","Turbine Potsdam",15,"de","1. FFC Turbine Potsdam"],
+["What is the world-record attendance for a women's club match?","91,648 at Camp Nou — Barcelona vs Wolfsburg, 2022",15,"es","FC Barcelona Femení"],
+["What is the NWSL?","The top US women's league — a global talent magnet since 2013",15,"us","National Women's Soccer League"],
+["When did England's WSL turn fully professional?","2018 — among the first fully professional women's leagues in Europe",15,"gb-eng","Women's Super League"],
+["Who was the first $1 million transfer in women's football?","Naomi Girma — San Diego Wave to Chelsea, January 2025",15,"us","Naomi Girma"],
+["Whose 2020 move set the previous women's transfer record?","Pernille Harder's — Wolfsburg to Chelsea for ~£250,000",15,"dk","Pernille Harder"],
+["Who scored 184 international goals for the USA?","Abby Wambach — famed for her towering headers",16,"us","Abby Wambach"],
+["Who was named joint FIFA Female Player of the Century?","Michelle Akers, alongside China's Sun Wen",16,"us","Michelle Akers"],
+["What did England's FA do to women's football in 1921?","Banned it from FA grounds for 50 years — despite crowds of 53,000 watching Dick, Kerr Ladies",16,"gb-eng","Dick, Kerr Ladies F.C."],
+["What landmark deal did the USWNT strike in 2022?","An equal-pay agreement with US Soccer after years of legal battle",16,"us","United States women's national soccer team"],
+["Who won three straight FIFA World Player awards in the 2000s?","Birgit Prinz (2003–05); Marta then won five straight (2006–10)",16,"de","Birgit Prinz"],
+["Which unofficial 1971 women's tournament drew 110,000 fans?","The Mexico City final at the Azteca — decades before FIFA's official Women's World Cup",16,"mx","Estadio Azteca"],
+// ===== NICKNAMES: FAMOUS TEAM ERAS =====
+["Which team was the 'Clockwork Orange'?","The Netherlands of 1974 — Cruyff's Total Football side",20,"nl","Netherlands national football team"],
+["Which team was 'Das Wunderteam'?","Austria of the early 1930s, built around Matthias Sindelar",20,"at","Austria national football team"],
+["Which team was 'Danish Dynamite'?","Denmark's thrilling 1980s side of Laudrup and Elkjær",20,"dk","Denmark national football team"],
+["Which side is remembered as 'The Beautiful Team'?","Brazil 1970 — Pelé, Jairzinho, Tostão, Rivellino and Carlos Alberto",20,"br","Brazil national football team"],
+["Which team won three straight major tournaments playing tiki-taka?","Spain — Euro 2008, World Cup 2010, Euro 2012, a men's first",20,"es","Spain national football team"],
+["Which nations are famous for a 'Golden Generation'?","Portugal's Figo-era crop of the 1990s–2000s, and Belgium's 2014–2022 side — neither won a major trophy",20,"pt","Portugal national football team"],
+["Who were football's original 'Invincibles'?","Preston North End, 1888–89 — the first Double, without losing a game",20,"gb-eng","Preston North End F.C."],
+["Who were Manchester United's 'Class of 92'?","The youth crop of Beckham, Scholes, Giggs, Butt and the Neville brothers",20,"gb-eng","Class of '92"],
+["Which side was 'La Máquina' (The Machine)?","River Plate's great 1940s forward line",20,"ar","Club Atlético River Plate"],
+["Who were 'Os Santásticos'?","Pelé's Santos of the early 1960s — back-to-back Copa Libertadores and Intercontinental Cups",20,"br","Santos FC"],
+["What was Cruyff's 'Dream Team'?","His early-90s Barcelona — four straight Ligas and the club's first European Cup (1992)",20,"es","FC Barcelona"],
+["What was 'La Quinta del Buitre'?","Real Madrid's 1980s homegrown five, led by Emilio 'El Buitre' (The Vulture) Butragueño",20,"es","Emilio Butragueño"],
+["Which side were 'The Entertainers'?","Kevin Keegan's swashbuckling mid-90s Newcastle",20,"gb-eng","Newcastle United F.C."],
+["Which club are 'Die Fohlen' (The Foals)?","Borussia Mönchengladbach — Bayern's great 1970s rivals",20,"de","Borussia Mönchengladbach"],
+["What was Real Madrid's 'Ye-yé' team?","The 1966 European Cup winners with an all-Spanish XI — named after the Beatles' 'yeah, yeah, yeah'",20,"es","Real Madrid CF"],
+// ===== NICKNAMES: CLUBS =====
+["Which club is 'The Yellow Submarine'?","Villarreal",20,"es","Villarreal CF"],
+["Whose fans are called 'Culés' and colours 'Blaugrana'?","Barcelona's — 'culés' comes from fans' backsides visible over the old stadium wall",20,"es","FC Barcelona"],
+["Which club are 'Los Colchoneros' (the mattress-makers)?","Atlético Madrid — their stripes matched old mattress ticking",20,"es","Atlético Madrid"],
+["Who are the 'Rossoneri' and the 'Nerazzurri'?","AC Milan (red-and-blacks) and Inter (blue-and-blacks)",20,"it","A.C. Milan"],
+["Which club is nicknamed 'The Toffees'?","Everton",20,"gb-eng","Everton F.C."],
+["Why are West Ham 'The Hammers'?","Their roots as the Thames Ironworks shipbuilding works team",20,"gb-eng","West Ham United F.C."],
+["Who are the 'Xeneizes' and 'Los Millonarios' of Buenos Aires?","Boca Juniors (named for Genoese immigrants) and River Plate",20,"ar","Boca Juniors"],
+["Which club's fans are 'De Godenzonen' (Sons of the Gods)?","Ajax",20,"nl","AFC Ajax"],
+["Which club is 'O Glorioso'?","Benfica",20,"pt","SL Benfica"],
+["Which club and which national team share the nickname 'Red Devils'?","Manchester United and Belgium",20,"gb-eng","Manchester United F.C."],
+// ===== NICKNAMES: NATIONAL TEAMS =====
+["Which nation is 'La Albiceleste'?","Argentina — for the white and sky-blue stripes",20,"ar","Argentina national football team"],
+["Which nation is 'La Celeste'?","Uruguay",20,"uy","Uruguay national football team"],
+["Why is Brazil's team called 'Canarinha' (Little Canary)?","The canary-yellow shirt — adopted only after the 1950 Maracanazo, replacing white",20,"br","Brazil national football team"],
+["Match the nicknames: Les Bleus, Die Mannschaft, Gli Azzurri, Oranje","France, Germany, Italy and the Netherlands",20,"fr","France national football team"],
+["Which nation is 'La Vinotinto' (red wine)?","Venezuela — the only CONMEBOL nation never to reach a World Cup",20,"ve","Venezuela national football team"],
+["Which nations are 'El Tri' and 'Los Cafeteros'?","Mexico (tricolour) and Colombia (the coffee growers)",20,"mx","Mexico national football team"],
+["Which nation are the 'Vatreni' (The Blazing Ones)?","Croatia",20,"hr","Croatia national football team"],
+["Match the African nicknames: Super Eagles, Black Stars, Indomitable Lions, The Pharaohs","Nigeria, Ghana, Cameroon and Egypt",20,"ng","Nigeria national football team"],
+["Match these: Atlas Lions, Les Fennecs, Les Éléphants, Lions of Teranga","Morocco, Algeria, Ivory Coast and Senegal",20,"ma","Morocco national football team"],
+["What does 'Bafana Bafana' mean?","'The Boys' — South Africa's national team",20,"za","South Africa national football team"],
+["Match the Asian nicknames: Samurai Blue, Taegeuk Warriors, Team Melli, Green Falcons","Japan, South Korea, Iran and Saudi Arabia",20,"jp","Japan national football team"],
+["Who are the 'Socceroos' and the 'All Whites'?","Australia and New Zealand",20,"au","Australia men's national soccer team"],
+["Which nations are 'La Albirroja' and 'La Blanquirroja'?","Paraguay (white-and-red) and Peru (white with the red sash)",20,"py","Paraguay national football team"],
+["Which nation are 'Los Ticos'?","Costa Rica",20,"cr","Costa Rica national football team"],
+// ===== NICKNAMES: PLAYERS =====
+["Who is 'La Pulga' (The Flea)?","Lionel Messi",20,"ar","Lionel Messi"],
+["Who was 'El Pibe de Oro' — and what does 'D10S' mean?","Maradona, the Golden Boy; D10S blends 'Dios' (God) with his number 10",20,"ar","Diego Maradona"],
+["Who is 'O Fenômeno'?","Ronaldo Nazário",20,"br","Ronaldo (Brazilian footballer)"],
+["Why was Puskás 'The Galloping Major'?","His army rank at Honvéd, the Hungarian military club",20,"hu","Ferenc Puskás"],
+["Who was 'La Saeta Rubia' (The Blond Arrow)?","Alfredo Di Stéfano",20,"es","Alfredo Di Stéfano"],
+["Who was 'Der Bomber'?","Gerd Müller",20,"de","Gerd Müller"],
+["Who was 'The Wizard of the Dribble'?","Stanley Matthews — still playing top-flight football at 50",20,"gb-eng","Stanley Matthews"],
+["Who was 'O Baixinho' (The Little One)?","Romário",20,"br","Romário"],
+["Who was 'Batigol'?","Gabriel Batistuta",20,"ar","Gabriel Batistuta"],
+["Which wild-haired Colombian was 'El Pibe'?","Carlos Valderrama",20,"co","Carlos Valderrama"],
+["Who is 'O Bruxo' (The Wizard)?","Ronaldinho",20,"br","Ronaldinho"],
+["Whose magic earned the nickname 'Ibracadabra'?","Zlatan Ibrahimović's",20,"se","Zlatan Ibrahimović"],
+["Why is Luis Suárez 'El Pistolero'?","The Gunman — after his sniper-shot goal celebration",20,"uy","Luis Suárez"],
+["Which strikers have been called 'El Matador'?","Edinson Cavani — inheriting it from 1978 hero Mario Kempes",20,"uy","Edinson Cavani"],
+["Why is Carlos Tevez 'El Apache'?","After Fuerte Apache, the tough Buenos Aires neighbourhood he grew up in",20,"ar","Carlos Tevez"],
+["Who was 'El Niño' (The Kid)?","Fernando Torres",20,"es","Fernando Torres"],
+["Who is 'El Fideo' (The Noodle)?","Ángel Di María — for his slender frame",20,"ar","Ángel Di María"],
+["Where did Agüero's nickname 'Kun' come from?","A cartoon character (Kum-Kum) he loved as a child",20,"ar","Sergio Agüero"],
+["Who is 'The Egyptian King'?","Mohamed Salah",20,"eg","Mohamed Salah"],
+["Who were the 'Flying' and 'Non-Flying' Dutchmen?","Arjen Robben — and Dennis Bergkamp, who refused to board planes",20,"nl","Dennis Bergkamp"],
+["Who is 'L'Architetto' (The Architect)?","Andrea Pirlo — also 'Il Maestro'",20,"it","Andrea Pirlo"],
+["Who was 'Er Pupone', the King of Rome?","Francesco Totti",20,"it","Francesco Totti"],
+["Why was Del Piero called 'Pinturicchio'?","Juventus owner Gianni Agnelli likened him to the Renaissance painter",20,"it","Alessandro Del Piero"],
+["Who is 'San Iker' (Saint Iker)?","Iker Casillas — canonised by fans for his saves",20,"es","Iker Casillas"],
+["Who was 'Der Titan'?","Oliver Kahn",20,"de","Oliver Kahn"],
+["Who was 'The Great Dane'?","Peter Schmeichel",20,"dk","Peter Schmeichel"],
+["What does Thomas Müller's self-coined 'Raumdeuter' mean?","'Space interpreter' — his knack for finding pockets no one else sees",20,"de","Thomas Müller"],
+["Who nicknamed Beckham 'Golden Balls'?","His wife Victoria",20,"gb-eng","David Beckham"],
+["Who is 'The Terminator'?","Erling Haaland",20,"no","Erling Haaland"],
+["Why is Mbappé called 'La Tortuga' (The Turtle)?","A Ninja Turtle nickname from his academy days",20,"fr","Kylian Mbappé"],
+// ===== STRANGE FACTS & FIRSTS =====
+["Who invented yellow and red cards?","English referee Ken Aston — the idea struck him at a traffic light after the card-less chaos of England–Argentina 1966; cards debuted at the 1970 World Cup",21,"gb-eng","Ken Aston"],
+["Which infamous match did Ken Aston also referee?","The 1962 'Battle of Santiago' between Chile and Italy",21,"gb-eng","Ken Aston"],
+["Who invented the penalty kick?","Irish goalkeeper William McCrum, in 1890 — critics called it the 'death penalty'",21,"gb-nir","William McCrum"],
+["Why is a goal straight from a corner called an 'Olympic goal'?","Argentina's Cesáreo Onzari scored one against Olympic champions Uruguay in 1924 — 'gol olímpico'",21,"ar","Cesáreo Onzari"],
+["Where does the 'rabona' get its name?","Argentine slang for playing truant — coined after Ricardo Infante's trick in 1948",21,"ar","Rabona"],
+["What did goals look like before crossbars and nets?","A strip of tape between the posts; crossbars became compulsory in 1882, and Liverpool engineer John Brodie added nets in 1891",21,"gb-eng","John Alexander Brodie"],
+["Where was the first floodlit football match?","Bramall Lane, Sheffield, in 1878 — lit by portable generators",21,"gb-eng","Bramall Lane"],
+["When did English league football first allow substitutes?","1965 — before that, injured players hobbled on or their team played short",21,"gb-eng","Substitute (association football)"],
+["Which manager pioneered shirt numbers and Arsenal's white sleeves?","Herbert Chapman, in the late 1920s",21,"gb-eng","Herbert Chapman"],
+["Which is the only London tube station named after a football club?","Arsenal — Chapman got Gillespie Road station renamed in 1932",21,"gb-eng","Arsenal tube station"],
+["When did three points for a win begin?","England, 1981 (Jimmy Hill's campaign); the 1994 World Cup was the first with three points",21,"gb-eng","Three points for a win"],
+["Why was the back-pass rule introduced in 1992?","To kill time-wasting after a stultifying Italia 90 — keepers could no longer handle deliberate back-passes",21,"gb-eng","Back-pass rule"],
+["What did the 1925 offside change do?","Cut the required defenders from three to two — goals exploded across football overnight",21,"gb-eng","Offside (association football)"],
+["How did the 1930 World Cup Final solve the ball argument?","Argentina's ball was used in the first half, Uruguay's in the second — Uruguay trailed at half-time, then won 4–2",21,"uy","1930 FIFA World Cup"],
+["Who is football's oldest professional?","Japan's Kazuyoshi 'King Kazu' Miura — still playing professionally in his late 50s",21,"jp","Kazuyoshi Miura"],
+["Which Barcelona player got a standing ovation at the Bernabéu?","Ronaldinho, after destroying Real Madrid in the 2005 Clásico",21,"br","Ronaldinho"],
+["Which non-French club competes in Ligue 1?","AS Monaco — from the sovereign principality",21,"fr","AS Monaco FC"],
+["Who took the FA Cup out of England?","Cardiff City — the only non-English winners, in 1927",21,"gb-wls","Cardiff City F.C."],
+["Does FIFA have more members than the UN?","Yes — 211 member associations vs the UN's 193",21,"ch","FIFA"],
+["Who was the world's first Black professional footballer?","Arthur Wharton, a Ghana-born goalkeeper in 1880s England",21,"gb-eng","Arthur Wharton"],
+["Where does the word 'soccer' come from?","Britain — Oxford student slang shortening 'association football', long before Americans used it",21,"gb-eng","Names for association football"],
+["Where does the term 'hat-trick' come from?","Cricket — bowlers taking three wickets in a row were awarded a hat",21,"gb-eng","Hat-trick"],
+["Which 1981 film starred Pelé and Bobby Moore alongside Sylvester Stallone?","Escape to Victory — POWs playing a Nazi team",21,"gb-eng","Escape to Victory"],
+["What made 1930 World Cup winner Héctor Castro remarkable?","'El Divino Manco' had one hand, having lost his right forearm as a boy — and scored in the final",21,"uy","Héctor Castro"],
+["Why is the bicycle kick called a 'chilena'?","It's credited to Chile — pioneered by Ramón Unzaga around 1914",21,"cl","Bicycle kick"],
+["Which was the first African nation at a World Cup?","Egypt, in 1934",21,"eg","Egypt national football team"],
+["What happened to the original Jules Rimet trophy?","Awarded to Brazil for keeps in 1970, it was stolen in Rio in 1983 and never recovered — believed melted down; today's winners keep only a replica",21,"br","Jules Rimet Trophy"],
+["What is the Sam Bartram fog story?","In 1937 the Charlton keeper guarded his goal alone in thick fog — unaware the match had been abandoned 15 minutes earlier",21,"gb-eng","Sam Bartram"],
+["Whose 60-goal season has never been matched in England's top flight?","Dixie Dean's, for Everton in 1927–28",21,"gb-eng","Dixie Dean"],
+["What did the Faroe Islands do in their first competitive match?","Beat Austria 1–0 in Euro qualifying, 1990 — with a part-time squad",21,"fo","Faroe Islands national football team"],
+["Where does the term 'derby' likely come from?","The chaotic mass Shrovetide football games of Derbyshire, England",21,"gb-eng","Royal Shrovetide Football"],
+// ===== TOPICAL UPDATES (2025–26) =====
+["Which club won the 2025 Champions League — their first?","Paris Saint-Germain — a record 5–0 final win over Inter, completing a treble under Luis Enrique",1,"fr","Paris Saint-Germain F.C."],
+["Who won the 2026 Champions League?","PSG again — beating Arsenal on penalties in Budapest, becoming only the second club of the Champions League era (after Real Madrid) to retain the trophy",1,"fr","Paris Saint-Germain F.C."],
+["Who won the 2025 Ballon d'Or?","Ousmane Dembélé — the sixth French winner, after firing PSG to their first Champions League title; Lamine Yamal was runner-up",17,"fr","Ousmane Dembélé"],
+["Who was awarded AFCON 2025?","Morocco — Senegal won the final 1–0 but were ruled to have forfeited it by refusing to return to the pitch; CAF awarded Morocco a 3–0 win (Senegal are appealing to CAS)",4,"ma","2025 Africa Cup of Nations"],
+["Who won the 2025–26 Premier League?","Arsenal — their first title since the 2003–04 Invincibles, ending a 22-year wait",5,"gb-eng","Arsenal F.C."],
+["Which transfer broke the British record in 2025?","Alexander Isak — £125m from Newcastle to Liverpool on deadline day",9,"se","Alexander Isak"],
+["Who contested the 2026 World Cup Final?","Argentina and Spain — at MetLife Stadium, after beating England and France in the semi-finals",0,"us","2026 FIFA World Cup final"],
+["Who led the 2026 World Cup Golden Boot race going into the final?","Messi and Mbappé, tied on 8 goals — reprising their epic 2022 duel",0,"ar","Lionel Messi"],
+// ===== ICONIC MATCHES =====
+["What was the 1953 'Matthews Final'?","Blackpool 4–3 Bolton — Stan Mortensen scored the only FA Cup final hat-trick at Wembley, yet the game was named for Stanley Matthews' dazzling wing play",22,"gb-eng","Stanley Matthews"],
+["How did Liverpool overturn Barcelona 3–0 in the 2019 semi-final?","4–0 at Anfield — two goals each for Origi and Wijnaldum, sealed by Alexander-Arnold's quick corner: 'Corner taken quickly... Origi!'",22,"gb-eng","Divock Origi"],
+["What happened when England visited Munich in September 2001?","England 5–1 Germany — a Michael Owen hat-trick in a World Cup qualifier",22,"gb-eng","Michael Owen"],
+["How did Belgium break Japanese hearts at the 2018 World Cup?","From 2–0 down to win 3–2 — Nacer Chadli finishing a length-of-the-field counter with the last kick of the game",22,"be","Nacer Chadli"],
+["What lit up Spain 3–3 Portugal at the 2018 World Cup?","A Cristiano Ronaldo hat-trick, capped by a late curling free kick",22,"pt","Cristiano Ronaldo"],
+["What was the 'Manita' Clásico?","Barcelona 5–0 over Mourinho's Real Madrid in November 2010 — peak Guardiola-era tiki-taka",22,"es","El Clásico"],
+["Which 4–3 is often called the greatest Premier League game?","Liverpool 4–3 Newcastle (April 1996) — Collymore's late winner left Keegan slumped over the hoardings",22,"gb-eng","Stan Collymore"],
+["What was Frank Lampard's 'ghost goal'?","His shot against Germany in 2010 clearly crossed the line but wasn't given — the outcry pushed FIFA to adopt goal-line technology",22,"gb-eng","Frank Lampard"],
+["What was the 'Hand of Frog'?","Thierry Henry's handball that set up France's winner vs Ireland in the 2009 World Cup play-off — FIFA later paid Ireland a settlement",22,"fr","Thierry Henry"],
+["Why was the 2018 Copa Libertadores final played in Madrid?","River Plate fans attacked Boca's team bus, so the second leg moved to the Bernabéu — River won 3–1",22,"ar","Copa Libertadores"],
+["Why is the 2022 World Cup Final called the greatest ever?","Argentina 3–3 France — a Messi double and an Mbappé hat-trick before Argentina won the shootout 4–2",22,"ar","2022 FIFA World Cup final"],
+["What was the 'Miracle on Grass' in 1950?","USA 1–0 England at the World Cup — part-timers beating the tournament favourites, Joe Gaetjens scoring",22,"us","Joe Gaetjens"],
+["How did Arsenal snatch the 1989 title at Anfield?","Michael Thomas scored in the final minute of the final game for the 2–0 they needed — 'It's up for grabs now!'",22,"gb-eng","Michael Thomas (footballer, born 1967)"],
+// ===== FOOTBALL CULTURE =====
+["Which song was the official 2010 World Cup anthem?","'Waka Waka (This Time for Africa)' by Shakira ft. Freshlyground — among the best-selling World Cup songs ever",23,"za","Waka Waka (This Time for Africa)"],
+["Was K'naan's 'Wavin' Flag' the official 2010 World Cup song?","No — it was Coca-Cola's promotional anthem; Shakira's 'Waka Waka' was the official song",23,"ca","Wavin' Flag"],
+["Which Ricky Martin hit soundtracked France 98?","'La Copa de la Vida' (The Cup of Life) — 'Allez! Allez! Allez!'",23,"fr","La Copa de la Vida"],
+["What was Italia 90's famous anthem?","'Un'estate italiana' ('Notti magiche') by Edoardo Bennato and Gianna Nannini",23,"it","Un'estate italiana"],
+["Who performed the 2014 World Cup song 'We Are One (Ole Ola)'?","Pitbull, with Jennifer Lopez and Claudia Leitte",23,"br","We Are One (Ole Ola)"],
+["What was the first official song of the 2022 World Cup?","'Hayya Hayya (Better Together)' — and BTS' Jung Kook performed 'Dreamers' at the opening ceremony",23,"qa","Hayya Hayya (Better Together)"],
+["Who performed 'DNA', the official 2026 World Cup anthem?","Andrea Bocelli, David Guetta, Megan Thee Stallion and EJAE — Shakira and Burna Boy's 'Dai Dai' was also an official song",23,"us","2026 FIFA World Cup"],
+["How did the White Stripes' 'Seven Nation Army' become a football chant?","Club Brugge fans adopted the riff in 2003 — Italy's fans made it the sound of their 2006 World Cup win",23,"it","Seven Nation Army"],
+["Which English hooligan firm was named after the trains it travelled on?","West Ham's Inter City Firm (ICF) — infamous for leaving 'calling cards' on their victims",23,"gb-eng","Inter City Firm"],
+["Which club's fans sing 'No one likes us, we don't care'?","Millwall — to the tune of Rod Stewart's 'Sailing'",23,"gb-eng","Millwall F.C."],
+["Who were the 'casuals'?","A 1980s British terrace subculture that wore expensive European designer sportswear — partly to dodge police attention",23,"gb-eng","Casual (subculture)"],
+["Which 2005 film starred Elijah Wood inside a fictional West Ham firm?","Green Street (Green Street Hooligans) — the 'Green Street Elite'",23,"gb-eng","Green Street (film)"],
+["Where does the word 'tifo' come from?","Italian 'tifosi' — literally 'typhus sufferers', for feverish support; organised ultras culture was born in Italy in the late 1960s",23,"it","Tifo"],
+["What is Europe's oldest ultras group?","Torcida Split — founded in 1950 by Hajduk Split fans, named after Brazil's torcidas at the 1950 World Cup",23,"hr","Torcida Split"],
+["What are Argentina's 'barra bravas'?","Organised, often violent supporter groups that hold real power inside Argentine clubs",23,"ar","Barra brava"],
+["What is the 'Poznań' celebration?","Fans turning their backs, linking arms and bouncing — Manchester City fans adopted it from Lech Poznań in 2010",23,"pl","Lech Poznań"],
+["Which fanbase made the 'Viking Thunder Clap' famous?","Iceland's, at Euro 2016 — a slow, spine-tingling clap-and-boom that spread worldwide",23,"is","Iceland national football team"],
+["Why is a stadium end called a 'Kop'?","Named after Spion Kop, a Boer War battle hill — Liverpool's Kop at Anfield is the most famous",23,"gb-eng","Spion Kop (stadiums)"],
+["Who are the 'roligans'?","Denmark's famously peaceful fans — 'rolig' means calm, a deliberate opposite of hooligans",23,"dk","Roligan"],
+["What is Scotland's travelling support called?","The Tartan Army — repeatedly honoured for their friendliness abroad",23,"gb-sct","Tartan Army"],
+["Which German club is famous for its skull-and-crossbones, left-wing fan culture?","FC St. Pauli of Hamburg",23,"de","FC St. Pauli"],
+["Which company has made World Cup sticker albums since 1970?","Panini of Modena, Italy — swapping doubles is a ritual every tournament",23,"it","Panini Group"],
+["Where did the Mexican wave get its name?","It went global at the 1986 World Cup in Mexico, after emerging in 1980s North American stadiums",23,"mx","Wave (audience)"],
+["What are the most famous words in English football commentary?","Kenneth Wolstenholme's 'They think it's all over... it is now!' as Hurst scored in the 1966 final",23,"gb-eng","Kenneth Wolstenholme"],
+["What is the world's longest-running football TV show?","The BBC's Match of the Day, on air since 1964",23,"gb-eng","Match of the Day"],
+["What happened to the FIFA video game series in 2023?","EA and FIFA split — the game became 'EA Sports FC'",23,"us","EA Sports FC"],
+["What is the Iglesia Maradoniana?","The 'Church of Maradona', founded in Rosario in 1998 — members count the years from Diego's birth",23,"ar","Iglesia Maradoniana"],
+["Which black-and-white ball became football's icon?","The adidas Telstar (1970) — its 32 panels were designed to show up on black-and-white TV",23,"de","Adidas Telstar"],
+["Which World Cup ball did goalkeepers hate?","The 2010 Jabulani — derided for its unpredictable flight",23,"za","Adidas Jabulani"],
+["Which novel turned football fandom into literature?","Nick Hornby's 'Fever Pitch' (1992) — a memoir of obsessive Arsenal support",23,"gb-eng","Fever Pitch"],
+["Where does the 'Olé, olé, olé' chant come from?","Spanish bullfighting crowds — it crossed onto football terraces in the 1980s",23,"es","Olé, Olé, Olé"],
+["Why is Boxing Day sacred in English football?","A full fixture list every 26 December — a tradition dating to the Victorian era",23,"gb-eng","Boxing Day"]
+];
+
+/* ================= STATE & STORAGE ================= */
+const TIMER_SECS=20;
+const LS_RUNS="ffq_runs", LS_MISSED="ffq_missed";
+// NOTE: deliberately NOT named "history" (clashes with window.history)
+let runHistory=[], missedSet=new Set();
+try{ runHistory=JSON.parse(localStorage.getItem(LS_RUNS)||"[]"); }catch(e){ runHistory=[]; }
+try{ missedSet=new Set(JSON.parse(localStorage.getItem(LS_MISSED)||"[]")); }catch(e){ missedSet=new Set(); }
+function saveRuns(){ try{ localStorage.setItem(LS_RUNS, JSON.stringify(runHistory)); }catch(e){} }
+function saveMissed(){ try{ localStorage.setItem(LS_MISSED, JSON.stringify([...missedSet])); }catch(e){} }
+
+let deckName="", order=[], pos=0, results=[], flipped=false;
+let timerId=null, timeLeft=TIMER_SECS;
+const CIRC=2*Math.PI*28;
+
+const $=id=>document.getElementById(id);
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function show(screen){ ["home","quiz","end"].forEach(s=>$(s).classList.toggle("hidden",s!==screen)); }
+
+/* ================= DECKS ================= */
+function allDecks(){
+  const decks=[{name:"All cards", idx:CARDS.map((c,i)=>i)}];
+  CATS.forEach((cat,ci)=>{
+    const idx=CARDS.map((c,i)=>c[2]===ci?i:-1).filter(i=>i>=0);
+    if(idx.length) decks.push({name:cat, idx, w:WCATS.has(ci)});
+  });
+  return decks;
+}
+function missedIdx(){ return CARDS.map((c,i)=>missedSet.has(c[0])?i:-1).filter(i=>i>=0); }
+function deckByName(name){
+  if(name==="Missed cards") return {name, idx:missedIdx()};
+  return allDecks().find(d=>d.name===name)||null;
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const box=$("decks"); box.innerHTML="";
+  allDecks().forEach(d=>{
+    const b=document.createElement("button");
+    b.className="deck"+(d.name==="All cards"?" all":"")+(d.w?" wdeck":"");
+    b.innerHTML=`<span class="n">${d.w?"♀ ":""}${esc(d.name)}</span><span class="c">${d.idx.length} cards</span>`;
+    b.onclick=()=>startRun(d.name);
+    box.appendChild(b);
+  });
+  const mi=missedIdx(), mb=$("misseddeckbox");
+  if(mi.length){
+    mb.innerHTML=`<h2>Needs work</h2><button class="deck missed" id="missedbtn"><span class="n">🔁 Re-attempt missed cards</span><span class="c">${mi.length} cards</span></button>`;
+    $("missedbtn").onclick=()=>startRun("Missed cards");
+  } else mb.innerHTML="";
+  const hb=$("histbox");
+  if(!runHistory.length){ hb.innerHTML='<div class="nohist">No runs yet — play a deck and your results will appear here.</div>'; return; }
+  let rows=runHistory.slice().reverse().map(r=>
+    `<tr><td>${esc(r.d)}</td><td>${esc(r.deck)}</td><td>${r.c}/${r.t}</td><td>${r.p}%</td>
+     <td><button class="linkbtn" data-deck="${esc(r.deck)}">Play again</button></td></tr>`).join("");
+  hb.innerHTML=`<table><thead><tr><th>Date</th><th>Deck</th><th>Score</th><th>%</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  hb.querySelectorAll(".linkbtn").forEach(b=>b.onclick=()=>{
+    const d=deckByName(b.dataset.deck);
+    if(!d||!d.idx.length){ alert("That deck has no cards right now."); return; }
+    startRun(b.dataset.deck);
+  });
+}
+
+/* ================= QUIZ FLOW ================= */
+function startRun(name, explicitIdx){
+  const d=explicitIdx?{name,idx:explicitIdx}:deckByName(name);
+  if(!d||!d.idx.length) return;
+  deckName=name; order=shuffle(d.idx.slice()); pos=0; results=[]; flipped=false;
+  $("deckname").textContent=name;
+  show("quiz"); showCard();
+}
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function ringColor(t){ return t>10?"#3fb950":(t>5?"#d29922":"#f85149"); }
+function updateRing(){
+  const fg=$("ringfg");
+  fg.style.strokeDasharray=CIRC;
+  fg.style.strokeDashoffset=CIRC*(1-Math.max(timeLeft,0)/TIMER_SECS);
+  fg.style.stroke=ringColor(timeLeft);
+  $("ringtxt").textContent=Math.ceil(Math.max(timeLeft,0));
+}
+function startTimer(){
+  stopTimer(); timeLeft=TIMER_SECS; updateRing();
+  timerId=setInterval(()=>{
+    timeLeft-=0.1; updateRing();
+    if(timeLeft<=0){ stopTimer(); flipCard(); }
+  },100);
+}
+function updateHeader(){
+  $("okc").textContent=results.filter(r=>r==="c").length;
+  $("badc").textContent=results.filter(r=>r==="w").length;
+  $("posc").textContent=`Card ${pos+1} / ${order.length}`;
+  $("pfill").style.width=(pos/order.length*100)+"%";
+  $("undobtn").disabled=(!flipped&&pos===0);
+}
+function renderCard(){
+  const [q,a,c,f,w,n]=CARDS[order[pos]];
+  const isW=WCATS.has(c);
+  $("cardbox").classList.toggle("wcard",isW);
+  $("fcat").textContent=(isW?"♀ ":"")+CATS[c];
+  $("fq").textContent=q;
+  $("ba").textContent=a;
+  $("bflag").innerHTML=f?`<img loading="lazy" src="https://flagcdn.com/w80/${f}.png" alt="flag" onerror="this.style.display='none'">`:"";
+  $("bnote").innerHTML=n?`<div class="note"><b>Why it matters / note:</b> ${esc(n)}</div>`:"";
+  loadPhoto(w);
+}
+function showCard(){
+  flipped=false; $("cardbox").classList.remove("flipped");
+  renderCard(); updateHeader(); startTimer();
+}
+function flipCard(){
+  if(flipped) return;
+  stopTimer(); flipped=true;
+  $("cardbox").classList.add("flipped");
+  updateHeader();
+}
+function unflip(){
+  flipped=false; $("cardbox").classList.remove("flipped");
+  updateHeader(); startTimer();
+}
+function grade(ok){
+  if(!flipped) return;
+  results[pos]=ok?"c":"w";
+  pos++;
+  if(pos>=order.length){ endRun(); return; }
+  showCard();
+}
+function undo(){
+  if(flipped){ unflip(); return; }
+  if(pos===0) return;
+  stopTimer();
+  pos--; results.length=pos;           // revert the grading of the previous card
+  flipped=true;                        // reopen it on the answer side so you can regrade
+  renderCard();
+  $("cardbox").classList.add("flipped");
+  updateHeader();
+}
+function exitRun(){ stopTimer(); renderHome(); show("home"); }
+
+/* ================= END SCREEN ================= */
+function endRun(){
+  stopTimer();
+  const total=order.length;
+  const correct=results.filter(r=>r==="c").length;
+  const pct=Math.round(correct/total*100);
+  const wrongCards=order.filter((ci,i)=>results[i]==="w");
+  // persist the missed deck: wrong -> enters, correct -> leaves
+  order.forEach((ci,i)=>{
+    const q=CARDS[ci][0];
+    if(results[i]==="w") missedSet.add(q); else missedSet.delete(q);
+  });
+  saveMissed();
+  const now=new Date();
+  runHistory.push({d:now.toLocaleDateString()+" "+now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}), deck:deckName, c:correct, t:total, p:pct});
+  saveRuns();
+  $("endpct").textContent=pct+"%";
+  $("endpct").style.color=pct>=70?"#3fb950":(pct>=40?"#d29922":"#f85149");
+  $("endscore").textContent=`${deckName} — ${correct} right, ${total-correct} wrong out of ${total}`;
+  $("retrymissedbtn").disabled=!wrongCards.length;
+  $("retrymissedbtn").onclick=()=>startRun("Missed cards", wrongCards.slice());
+  $("replaybtn").onclick=()=>startRun(deckName);
+  const wl=$("wronglist");
+  wl.innerHTML=wrongCards.length?"<h2>Review — cards you missed</h2>":"<h2 style='color:var(--accent)'>Perfect run — nothing to review! 🎉</h2>";
+  wrongCards.forEach(ci=>{
+    const [q,a]=CARDS[ci];
+    const div=document.createElement("div");
+    div.className="wrongitem";
+    div.innerHTML=`<div class="wq">${esc(q)}</div><div class="wa">✓ ${esc(a)}</div>`;
+    wl.appendChild(div);
+  });
+  show("end");
+}
+
+/* ================= IMAGES ================= */
+const thumbCache={};
+function getThumb(title){
+  if(!thumbCache[title]){
+    thumbCache[title]=fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")))
+      .then(r=>r.ok?r.json():null).then(d=>d&&d.thumbnail?d.thumbnail.source:null).catch(()=>null);
+  }
+  return thumbCache[title];
+}
+let photoSeq=0;
+function loadPhoto(title){
+  const box=$("photo"), seq=++photoSeq;
+  box.innerHTML='<div class="placeholder">⚽</div>';
+  if(!title||typeof fetch==="undefined") return;
+  getThumb(title).then(src=>{
+    if(seq!==photoSeq||!src) return;   // a newer card took over, or no image found
+    const img=new Image();
+    img.alt=title;
+    const big=src.replace(/\/(\d+)px-/,"/640px-");
+    img.onload=()=>{ if(seq===photoSeq){ box.innerHTML=""; box.appendChild(img); } };
+    img.onerror=()=>{ if(img.src!==src){ img.onerror=()=>{}; img.src=src; } };
+    img.src=big;
+  });
+}
+
+/* ================= WIRING ================= */
+$("flipbtn").onclick=flipCard;
+$("rightbtn").onclick=()=>grade(true);
+$("wrongbtn").onclick=()=>grade(false);
+$("undobtn").onclick=undo;
+$("exitbtn").onclick=exitRun;
+$("homebtn").onclick=()=>{ renderHome(); show("home"); };
+document.addEventListener("keydown",e=>{
+  if($("quiz").classList.contains("hidden")) return;
+  if(e.key===" "||e.key==="Enter"){ e.preventDefault(); flipCard(); }
+  else if(e.key==="1") grade(true);
+  else if(e.key==="2") grade(false);
+  else if(e.key==="Backspace"||e.key==="u"||e.key==="U"){ e.preventDefault(); undo(); }
+});
+renderHome();
+</script>
+</body>
+</html>
